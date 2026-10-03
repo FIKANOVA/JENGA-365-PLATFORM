@@ -104,7 +104,7 @@ export default function ContactClient({ faqItems = [] }: ContactClientProps) {
                 <PageHero
                     eyebrow="Get in touch"
                     heading={<>Connect with us.</>}
-                    description="Have questions about our mentorship programs, corporate partnerships, or rugby development initiatives? We're here to help you build the future."
+                    description="Have questions about our mentorship programs, corporate partnerships, or sports development initiatives? We're here to help you build the future."
                 />
 
                 <section className="py-12 md:py-20 lg:py-12 md:py-24">

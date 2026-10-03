@@ -58,7 +58,7 @@ export default async function OurPhilosophy() {
                     <div className="lg:col-span-5 flex flex-col gap-3">
                         <PhilosophyCard
                             heading="Mission"
-                            body="To leverage the power of rugby and structured mentorship as a catalyst for educational advancement and vocational stability across Kenya's urban centres."
+                            body="To leverage the power of sports and structured mentorship as a catalyst for educational advancement and vocational stability across Kenya's urban centres."
                             ctaLabel="Join the network"
                             ctaHref="/register"
                             primary

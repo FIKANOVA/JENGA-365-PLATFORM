@@ -9,7 +9,7 @@ const reasons = [
         id: "holistic",
         title: "Holistic Excellence",
         color: "var(--brand-green)",
-        copy: "We don't just build players, we build people. Every programme balances mental health, education, and professional rugby skills to ensure well-rounded, sustainable growth.",
+        copy: "We don't just build players, we build people. Every programme balances mental health, education, and professional sports skills to ensure well-rounded, sustainable growth.",
     },
     {
         id: "community",
@@ -27,7 +27,7 @@ const reasons = [
         id: "environment",
         title: "Environmental Impact",
         color: "var(--accent-green, #5a9e6f)",
-        copy: "\"The Green Game\" integrates sustainability into rugby culture. Every project we run leaves a lasting, positive ecological footprint, making athletes agents of environmental change.",
+        copy: "\"The Green Game\" integrates sustainability into sporting culture. Every project we run leaves a lasting, positive ecological footprint, making athletes agents of environmental change.",
     },
     {
         id: "ai",

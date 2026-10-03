@@ -26,7 +26,7 @@ const MENTEE_BENEFITS = [
     { Icon: MessageSquare, title: "1-on-1 sessions",       body: "Direct access to your mentor through scheduled video calls, async messaging, and session notes." },
     { Icon: ShieldCheck,   title: "Verified mentors",      body: "Every mentor is background-checked, community-vetted, and committed to your growth before they join the platform." },
     { Icon: BookOpen,      title: "Exclusive resources",   body: "Gain access to curated articles, toolkits, and playbooks from Jenga365's knowledge library." },
-    { Icon: UsersRound,    title: "Alumni network",        body: "Graduate into a lifelong community of Jenga365 alumni spanning rugby, business, health, and beyond." },
+    { Icon: UsersRound,    title: "Alumni network",        body: "Graduate into a lifelong community of Jenga365 alumni spanning sports, business, technology, health, and beyond." },
 ];
 
 export default async function MenteesPage() {
