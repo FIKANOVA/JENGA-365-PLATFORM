@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 import { getBaseUrl } from "@/lib/utils/url";
+import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 
 async function requireSuperAdmin() {
     const session = await auth.api.getSession({ headers: await headers() });
@@ -197,6 +198,7 @@ export async function updateLegacyUserRoleAction(email: string, role: "SuperAdmi
 
         revalidatePath("/dashboard/admin");
         revalidatePath("/dashboard/people");
+        await invalidateSessionCache();
         return { ok: true };
     } catch (err) {
         console.error(`Failed to update role for ${email}:`, err);

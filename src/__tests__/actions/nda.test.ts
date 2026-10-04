@@ -19,8 +19,11 @@ vi.mock('@/lib/db', () => ({
   },
 }))
 
+const mockCookieDelete = vi.fn()
+
 vi.mock('next/headers', () => ({
   headers: vi.fn().mockResolvedValue(new Headers()),
+  cookies: vi.fn().mockImplementation(async () => ({ delete: mockCookieDelete })),
 }))
 
 vi.mock('@/lib/auth/config', () => ({
@@ -97,6 +100,9 @@ describe('signNDA', () => {
     expect(db.update).toHaveBeenCalledOnce()
     expect(set.mock.calls[0][0].ndaSigned).toBe(true)
     expect(set.mock.calls[0][0].status).toBe('active')
+
+    expect(mockCookieDelete).toHaveBeenCalledWith('__Secure-better-auth.session_data')
+    expect(mockCookieDelete).toHaveBeenCalledWith('better-auth.session_data')
 
     expect(createNotification).toHaveBeenCalledOnce()
     expect(result).toEqual({ success: true, redirectTo: '/check-email' })

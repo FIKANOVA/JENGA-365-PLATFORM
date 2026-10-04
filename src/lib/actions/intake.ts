@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth/config"
 import { computeResilienceScore } from "@/lib/intake/scoring"
 import { buildEmbeddingText } from "@/lib/intake/embedding"
 import { generateProfileEmbedding } from "@/lib/ai/embeddings"
+import { invalidateSessionCache } from "@/lib/auth/sessionCache"
 import type { IntakeFormData, CareerTag, SupportType, MentorshipStyle } from "@/lib/intake/types"
 
 export async function submitDiagnosticIntake(formData: IntakeFormData) {
@@ -130,6 +131,8 @@ export async function submitDiagnosticIntake(formData: IntakeFormData) {
           console.warn("[intake] Embedding update skipped:", err)
         })
     }
+
+    await invalidateSessionCache()
 
     return { success: true, redirectTo: "/dashboard/mentee" }
   } catch (error) {

@@ -6,6 +6,7 @@ import { eq, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { EmailService } from "@/lib/email/service";
 import { auth } from "@/lib/auth/config";
+import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 
 /**
  * Validates an invite token and returns the invitee email + role.
@@ -164,6 +165,7 @@ export async function setUserRole(
 ) {
     try {
         await db.update(users).set({ role }).where(eq(users.id, userId));
+        await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
         return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
@@ -176,6 +178,7 @@ export async function setUserRole(
 export async function setModeratorScope(userId: string, scope: string) {
     try {
         await db.update(users).set({ moderationScope: scope }).where(eq(users.id, userId));
+        await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
         return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
@@ -203,6 +206,7 @@ export async function setUserRoleAndApprove(
 ) {
     try {
         await db.update(users).set({ role, isApproved: true }).where(eq(users.id, userId));
+        await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
         return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };

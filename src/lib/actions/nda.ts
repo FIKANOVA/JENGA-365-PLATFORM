@@ -6,7 +6,9 @@ import { users, ndaSignatures } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { createNotification } from "@/lib/notifications/service";
+import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 
 const signNDASchema = z.object({
     signatureName: z.string().min(2).max(100),
@@ -48,6 +50,8 @@ export async function signNDA(payload: z.infer<typeof signNDASchema>) {
         ndaSignedAt: new Date(),
         status: validated.role === "Mentee" ? "active" : "pending",
     }).where(eq(users.id, user.id));
+
+    await invalidateSessionCache();
 
     // Determine redirect
     let redirectTo = "/dashboard";

@@ -14,7 +14,14 @@ vi.mock('@/lib/db/schema', () => ({ users: { name: 'users' } }))
 vi.mock('@/lib/auth/config', () => ({
   auth: { api: { getSession: vi.fn() } },
 }))
-vi.mock('next/headers', () => ({ headers: vi.fn().mockResolvedValue(new Map()) }))
+const mockCookieDelete = vi.fn()
+vi.mock('next/headers', () => ({
+  headers: vi.fn().mockResolvedValue(new Map()),
+  cookies: vi.fn().mockImplementation(async () => ({ delete: mockCookieDelete })),
+}))
+vi.mock('@/lib/ai/profileSynthesizer', () => ({
+  synthesizeUserProfile: vi.fn().mockResolvedValue(null),
+}))
 vi.mock('drizzle-orm', () => ({ eq: vi.fn(() => 'eq-result') }))
 
 import { completeOnboarding } from '@/lib/actions/onboarding'
@@ -40,6 +47,8 @@ describe('completeOnboarding — status routing', () => {
     const result = await completeOnboarding('summary')
     const setArg = mockSet.mock.calls[0][0]
     expect(setArg.status).toBe('active')
+    expect(mockCookieDelete).toHaveBeenCalledWith('__Secure-better-auth.session_data')
+    expect(mockCookieDelete).toHaveBeenCalledWith('better-auth.session_data')
     expect(result.redirectTo).toBe('/dashboard/mentee')
   })
 

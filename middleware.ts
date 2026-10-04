@@ -159,7 +159,10 @@ export function middleware(request: NextRequest) {
             if (!pathname.startsWith("/legal/nda") && !matchesPrefix(pathname, ONBOARDING_ROUTES)) {
                 const url = new URL("/legal/nda", request.url);
                 url.searchParams.set("next", pathname);
-                return NextResponse.redirect(url);
+                const redirectRes = NextResponse.redirect(url);
+                redirectRes.cookies.delete("__Secure-better-auth.session_data");
+                redirectRes.cookies.delete("better-auth.session_data");
+                return redirectRes;
             }
         }
 
