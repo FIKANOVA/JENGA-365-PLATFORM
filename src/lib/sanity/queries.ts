@@ -40,6 +40,7 @@ export const teamOfficialsQuery = groq`*[_type == "teamOfficial" && coalesce(isP
   name,
   slug,
   role,
+  leadershipCategory,
   bio,
   linkedinUrl,
   order,
