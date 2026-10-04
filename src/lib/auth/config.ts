@@ -284,6 +284,7 @@ export const auth = betterAuth({
         "https://jenga365.org",
         "https://www.jenga365.org",
         "https://jenga-365-platform-bvjh.vercel.app",
+        getBaseUrl(),
         process.env.BETTER_AUTH_URL,
         process.env.NEXT_PUBLIC_APP_URL,
     ].filter(Boolean) as string[],
