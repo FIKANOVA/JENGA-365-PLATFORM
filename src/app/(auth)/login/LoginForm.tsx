@@ -11,7 +11,8 @@ import Turnstile from "@/components/shared/Turnstile";
 export default function LoginForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard";
+    const roleParam = searchParams.get("role");
+    const callbackUrl = searchParams.get("callbackUrl") ?? (roleParam ? `/onboarding?role=${encodeURIComponent(roleParam)}` : "/onboarding");
     const reason = searchParams.get("reason");
     const oauthError = searchParams.get("error");
 

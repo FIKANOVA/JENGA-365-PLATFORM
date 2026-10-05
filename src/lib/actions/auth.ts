@@ -7,6 +7,7 @@ import { randomUUID } from "crypto";
 import { EmailService } from "@/lib/email/service";
 import { auth } from "@/lib/auth/config";
 import { invalidateSessionCache } from "@/lib/auth/sessionCache";
+import { headers } from "next/headers";
 
 /**
  * Validates an invite token and returns the invitee email + role.
@@ -229,5 +230,54 @@ export async function requestPasswordResetAction(email: string) {
     } catch (err: unknown) {
         console.error("[requestPasswordResetAction] error:", err);
         return { success: false, error: err instanceof Error ? err.message : "Failed to send reset link" };
+    }
+}
+
+/**
+ * Confirms or updates the user's platform role during onboarding (e.g. for Google OAuth signups).
+ */
+export async function confirmOnboardingRole(
+    role: "Mentee" | "Mentor" | "CorporatePartner" | "NGO"
+) {
+    try {
+        const session = await auth.api.getSession({ headers: await headers() });
+        if (!session?.user) {
+            return { success: false, error: "Unauthorized" };
+        }
+
+        const userId = session.user.id;
+        const existing = await db.query.users.findFirst({
+            where: eq(users.id, userId),
+            columns: { metadata: true, ndaSigned: true }
+        });
+
+        const currentMeta = (existing?.metadata as Record<string, unknown>) || {};
+
+        await db.update(users).set({
+            role,
+            metadata: {
+                ...currentMeta,
+                roleConfirmed: true,
+            },
+        }).where(eq(users.id, userId));
+
+        await invalidateSessionCache();
+
+        let redirectTo = "/legal/nda";
+        if (existing?.ndaSigned) {
+            if (role === "Mentee") {
+                redirectTo = "/onboarding/intake";
+            } else if (role === "Mentor") {
+                redirectTo = "/pending-approval?role=Mentor";
+            } else if (role === "CorporatePartner") {
+                redirectTo = "/pending-approval?role=Corporate Partner";
+            } else if (role === "NGO") {
+                redirectTo = "/pending-approval?role=NGO Partner";
+            }
+        }
+
+        return { success: true, redirectTo };
+    } catch (err: unknown) {
+        return { success: false, error: err instanceof Error ? err.message : "Failed to confirm role" };
     }
 }
