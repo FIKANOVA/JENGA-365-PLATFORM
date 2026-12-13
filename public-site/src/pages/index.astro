@@ -1,0 +1,19 @@
+---
+import { getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+import Public from "../layouts/Public.astro";
+import { tracks } from "../lib-intake";
+const { entry } = await getEmDashEntry("pages", "home");
+const heading = entry?.data.title ?? "Environmental Sustainability and Youth Empowerment, Powered by Sports for Change.";
+---
+<Public title={heading}>
+  <h1>{heading}</h1>
+  <div class="lead">{entry ? <PortableText value={entry.data.content} /> : <p>Practical climate action, circular waste stewardship and structured youth mentorship across Kenya.</p>}</div>
+  <a class="button" href="/pillars">Explore our pillars</a> <a href="/partner">Become a partner or ambassador</a>
+  <section class="grid" aria-label="Our pillars">
+    <article class="card"><h2><a href="/pillars#environment">Environmental Sustainability</a></h2><p>Climate action, green and blue stewardship, and waste management.</p></article>
+    <article class="card"><h2><a href="/pillars#youth">Youth Empowerment</a></h2><p>Mentorship, collaboration and the Goals Overcoming Action Tomorrow (GOAT) Project.</p></article>
+  </section>
+  <section class="band"><h2><a href="/sports-for-change">Sports for Change</a></h2><p>Athletics · Football · Basketball · Volleyball · Netball · Rugby · Aquatics · Campus sports</p></section>
+  <section class="grid" aria-label="Get involved">{Object.entries(tracks).map(([id, track]) => <a class="card" href={`/get-involved#${id}`}>{track.label}</a>)}</section>
+</Public>

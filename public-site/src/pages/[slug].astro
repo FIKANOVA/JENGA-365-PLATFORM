@@ -1,0 +1,19 @@
+---
+import { getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+import Public from "../layouts/Public.astro";
+
+const slug = Astro.params.slug;
+if (!slug || !["about", "pillars", "sports-for-change", "impact"].includes(slug)) return Astro.rewrite("/404");
+const { entry, error } = await getEmDashEntry("pages", slug);
+if (error) throw error;
+if (!entry) return Astro.rewrite("/404");
+---
+<Public title={entry.data.title}>
+  <article>
+    <h1 {...entry.edit.title}>{entry.data.title}</h1>
+    {slug === "pillars" && <nav aria-label="Pillars"><a href="#environment">Environmental Sustainability</a><a href="#youth">Youth Empowerment</a></nav>}
+    {slug === "pillars" ? <><section id="environment"><PortableText value={(entry.data.content ?? []).slice(0, 2)} /></section><section id="youth"><PortableText value={(entry.data.content ?? []).slice(2)} /></section></> : <PortableText value={entry.data.content} />}
+    <a href="/get-involved">Get involved</a>
+  </article>
+</Public>

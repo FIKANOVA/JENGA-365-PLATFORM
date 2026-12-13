@@ -1,0 +1,13 @@
+---
+import Public from "../layouts/Public.astro";
+import { tracks } from "../lib-intake";
+---
+<Public title="Get involved">
+  <h1>Get involved</h1>
+  <p>Choose the pathway that fits your enquiry. This preview shows the questions each team will use.</p>
+  {Object.entries(tracks).map(([id, track]) => <details id={id}>
+    <summary>{track.label}</summary>
+    <ul>{track.fields.map(field => <li>{field}</li>)}{"optional" in track && <li>{track.optional}</li>}<li>Contact email</li></ul>
+    <p>Please direct enquiries to <a href="mailto:director@jenga365.org">director@jenga365.org</a> while the online intake is being verified.</p>
+  </details>)}
+</Public>
