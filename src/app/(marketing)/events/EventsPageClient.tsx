@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { Search, CalendarX } from "lucide-react";
-import DOMPurify from "isomorphic-dompurify";
+import LumaEmbed, { getLumaEmbedUrl } from "@/components/marketing/LumaEmbed";
 import EventsGrid from "@/components/marketing/EventsGrid";
 import FinalCTAStrip from "@/components/marketing/FinalCTAStrip";
 import PageHero from "@/components/shared/PageHero";
@@ -90,19 +90,7 @@ export default function EventsPageClient({
                         </div>
 
                         {/* Luma Calendar */}
-                        {lumaCalendarIframe && (
-                            <div className="w-full flex justify-center mb-16">
-                                <div 
-                                    className="w-full max-w-4xl overflow-hidden rounded-md border border-border/50"
-                                    dangerouslySetInnerHTML={{
-                                        __html: DOMPurify.sanitize(lumaCalendarIframe, {
-                                            ADD_TAGS: ['iframe'],
-                                            ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'src', 'width', 'height', 'style', 'class']
-                                        })
-                                    }}
-                                />
-                            </div>
-                        )}
+                        <CalendarEmbed markup={lumaCalendarIframe} />
 
                         {/* Events Grid */}
                         <div className="min-h-[600px]">
@@ -132,6 +120,18 @@ export default function EventsPageClient({
                     <FinalCTAStrip />
                 </section>
             </main>
+        </div>
+    );
+}
+
+
+function CalendarEmbed({ markup }: { markup?: string | null }) {
+    const src = getLumaEmbedUrl(markup);
+    if (!src) return null;
+
+    return (
+        <div className="mx-auto mb-16 w-full max-w-4xl">
+            <LumaEmbed src={src} title="Jenga365 events calendar" />
         </div>
     );
 }

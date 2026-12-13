@@ -3,7 +3,7 @@
 import NextLink from "next/link";
 import { format } from "date-fns";
 import { MapPin, ArrowRight, Calendar } from "lucide-react";
-import DOMPurify from "isomorphic-dompurify";
+import LumaEmbed, { getLumaEmbedUrl } from "./LumaEmbed";
 
 interface JenEvent {
     _id: string;
@@ -80,19 +80,9 @@ export default function EventsSection({ events = [] }: EventsSectionProps) {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {displayEvents.map((event) => {
                         // If there is a Luma iframe, render it directly and enforce width 100%
-                        if (event.lumaEventIframe) {
-                            const responsiveIframe = event.lumaEventIframe.replace(/width="[^"]+"/, 'width="100%"');
-                            const sanitizedIframe = DOMPurify.sanitize(responsiveIframe, {
-                                ADD_TAGS: ['iframe'],
-                                ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'src', 'width', 'height', 'style', 'class', 'aria-hidden', 'tabindex']
-                            });
-                            return (
-                                <div 
-                                    key={event._id} 
-                                    className="w-full flex justify-center"
-                                    dangerouslySetInnerHTML={{ __html: sanitizedIframe }}
-                                />
-                            );
+                        const embedUrl = getLumaEmbedUrl(event.lumaEventIframe);
+                        if (embedUrl) {
+                            return <LumaEmbed key={event._id} src={embedUrl} title={event.title ?? "Event"} />;
                         }
 
                         // Fallback custom card if no Luma iframe is provided
