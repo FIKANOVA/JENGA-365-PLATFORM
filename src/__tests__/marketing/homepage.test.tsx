@@ -10,9 +10,7 @@ vi.mock("@/lib/sanity/queries", () => ({
     fetchSiteSettings: async () => null,
     fetchPartners: async () => [],
 }));
-vi.mock("@/components/marketing/EventsSection", () => ({
-    default: ({ events }: { events: { title: string }[] }) => <div>{events[0]?.title}</div>,
-}));
+
 
 describe("homepage event feed", () => {
     beforeEach(() => vi.resetAllMocks());
@@ -25,7 +23,7 @@ describe("homepage event feed", () => {
     });
 
     it("renders events returned by the CMS", async () => {
-        vi.mocked(fetchEvents).mockResolvedValueOnce([{ _id: "event-1", title: "Verified event" }]);
+        vi.mocked(fetchEvents).mockResolvedValueOnce([{ _id: "event-1", title: "Verified event", date: "2026-12-20" }]);
         const html = renderToStaticMarkup(await HomePage());
         expect(html).toContain("Verified event");
     });
