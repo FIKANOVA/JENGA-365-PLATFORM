@@ -164,7 +164,7 @@ export async function fetchEventBySanityId(sanityDocId: string) {
 }
 
 // ── Partners ─────────────────────────────────────────────────
-export const partnersQuery = groq`*[_type == "partner"] {
+export const partnersQuery = groq`*[_type == "partner" && isPublished == true && logo.asset != null] {
   _id,
   name,
   logo { asset->{ _id, url } },

@@ -53,6 +53,12 @@ export const partnerType = defineType({
             placeholder: "e.g. Strategic partner supporting Trees for Tries and youth leadership.",
         }),
         defineField({
+            name: "isPublished",
+            title: "Approved for public display",
+            type: "boolean",
+            initialValue: false,
+        }),
+        defineField({
             name: "contactEmail",
             title: "Contact Email",
             type: "string",
