@@ -19,3 +19,7 @@ The Phase 1 preview needs isolated D1 and media bindings, restricted editor setu
 ## Local validation
 
 EmDash 1.7.1 validated and seeded six entries. Astro checked 14 files without diagnostics and built the Cloudflare Worker. The Wrangler dry run produced the Worker bundle. After initialising the local CMS, all six public pages returned 200 and the partner route returned 308. The account selection for the hosted Preview, isolated bindings and editor setup are still open.
+
+## Hosted Preview
+
+FIKANOVA LIMITED owns the isolated Worker, D1, R2 and session KV namespace. Worker version f6d836b5-6d40-42b7-ac51-bfe25b27d774 was deployed at https://jenga365-public-preview.nya-onmoseti.workers.dev. The initial request applied the CMS schema. Six seed records and their revisions were loaded into Preview D1. All six guest pages returned HTTP 200 with their expected titles, and /partner returned 308 to /get-involved. CMS setup and API routes are blocked on the hosted Preview until editor access is configured. No production routes or bindings were changed.
