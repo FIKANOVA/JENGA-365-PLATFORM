@@ -15,3 +15,7 @@ Both stashes were inspected without applying them. The existing application and 
 ## Release checks
 
 The Phase 1 preview needs isolated D1 and media bindings, restricted editor setup and verified account ownership. Use the official EmDash tooling to seed and initialise the CMS. Verify all six guest routes and the partner redirect after initialisation. Intake routes, Turnstile, private staff workflow, cleared photography and approved downloadable documents are outstanding.
+
+## Local validation
+
+EmDash 1.7.1 validated and seeded six entries. Astro checked 14 files without diagnostics and built the Cloudflare Worker. The Wrangler dry run produced the Worker bundle. After initialising the local CMS, all six public pages returned 200 and the partner route returned 308. The account selection for the hosted Preview, isolated bindings and editor setup are still open.
