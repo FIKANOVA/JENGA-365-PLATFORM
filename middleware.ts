@@ -12,8 +12,10 @@ import {
 const PUBLIC_ROUTES = [
     "/", "/about", "/articles", "/events", "/resources",
     "/contact", "/shop", "/donate", "/help", "/impact", "/voices",
-    "/privacy", "/terms", "/legal", "/mentors", "/mentees", "/design-a",
+    "/privacy", "/terms", "/legal", "/mentors", "/mentees",
 ];
+
+const PUBLIC_INFORMATION_ROUTES = new Set(["/design-a", "/pillars", "/sports-for-change", "/get-involved", "/partner"]);
 
 const AUTH_ONLY_ROUTES = ["/login", "/register"];
 const ONBOARDING_ROUTES = [
@@ -115,6 +117,7 @@ export function middleware(request: NextRequest) {
     if (!isAuthenticated) {
         if (
             matchesPrefix(pathname, PUBLIC_ROUTES) ||
+            PUBLIC_INFORMATION_ROUTES.has(pathname) ||
             matchesPrefix(pathname, AUTH_ONLY_ROUTES) ||
             matchesPrefix(pathname, ONBOARDING_ROUTES)
         ) {
