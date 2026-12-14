@@ -26,8 +26,8 @@ const DEFAULT_FAQ_ITEMS: FaqItem[] = [
         answer: "Mentee registration is free. Corporate partnerships and premium mentor features have structured pricing tiers. Contact us for a detailed breakdown.",
     },
     {
-        question: "How does the rugby training integrate with mentorship?",
-        answer: "Our 'Total Athlete' model uses rugby to teach discipline, teamwork, and resilience. These on-pitch sessions are paired with off-pitch career counseling and financial literacy programs.",
+        question: "How does athletic training integrate with mentorship?",
+        answer: "Our 'Total Athlete' model uses sports training to teach discipline, teamwork, and resilience. Physical conditioning and on-field sessions are paired with off-field career counseling, mental resilience, and financial literacy programs.",
     },
 ];
 

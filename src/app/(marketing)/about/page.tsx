@@ -19,7 +19,7 @@ export async function generateMetadata() {
     return {
         title: "About Jenga365 | More Than a Game",
         description:
-            "Jenga365 is a dual-engine mentorship and rugby impact platform rooted in Kenyan heritage. Learn about our journey, our team, and the principles behind the Total Athlete model.",
+            "Jenga365 is a dual-engine mentorship and sports impact platform rooted in Kenyan heritage. Learn about our journey, our team, and the principles behind the Total Athlete model.",
         openGraph: {
             title: "About Jenga365",
             description: "Mentorship. Stewardship. Impact. Building the Total Athlete, 365 days a year.",
