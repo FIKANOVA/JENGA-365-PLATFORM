@@ -35,11 +35,12 @@ export async function fetchSiteSettings() {
 }
 
 // ── Team Officials ──────────────────────────────────────────
-export const teamOfficialsQuery = groq`*[_type == "teamOfficial" && coalesce(isPublished, true) == true] | order(order asc, name asc) {
+export const teamOfficialsQuery = groq`*[_type == "teamOfficial" && isPublished == true && leadershipCategory in ["board", "management"]] | order(order asc, name asc) {
   _id,
   name,
   slug,
   role,
+  leadershipCategory,
   bio,
   linkedinUrl,
   order,

@@ -27,6 +27,20 @@ export const teamOfficialType = defineType({
             validation: (Rule) => Rule.required(),
         }),
         defineField({
+            name: "leadershipCategory",
+            title: "Leadership Category",
+            type: "string",
+            description: "Categorize as governance (Board of Directors) or operational leadership (Management).",
+            options: {
+                list: [
+                    { title: "Board of Directors", value: "board" },
+                    { title: "Executive Administration", value: "management" },
+                ],
+                layout: "radio",
+            },
+            validation: (Rule) => Rule.required(),
+        }),
+        defineField({
             name: "headshot",
             title: "Headshot",
             type: "image",
@@ -67,7 +81,7 @@ export const teamOfficialType = defineType({
             title: "Published",
             type: "boolean",
             description: "Toggle off to hide from the About page without deleting.",
-            initialValue: true,
+            initialValue: false,
         }),
     ],
     orderings: [
