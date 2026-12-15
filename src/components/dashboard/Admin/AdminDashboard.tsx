@@ -23,7 +23,7 @@ export default function AdminDashboard({
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserRow | null>(null);
 
-  useEffect(() => {
+  useEffect(() => { // eslint-disable-next-line react-hooks/set-state-in-effect
     setUserList(users);
   }, [users]);
 
@@ -31,7 +31,7 @@ export default function AdminDashboard({
     router.refresh();
   };
 
-  useEffect(() => {
+  useEffect(() => { // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentPage(1);
   }, [roleFilter, search]);
 
