@@ -1,30 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import HomePage from "@/app/(marketing)/page";
-import { fetchEvents } from "@/lib/sanity/queries";
 
-vi.mock("@/lib/actions/marketing", () => ({ getGlobalImpactStats: async () => null }));
-vi.mock("@/lib/sanity/queries", () => ({
-    fetchEvents: vi.fn(),
-    fetchArticles: async () => [],
-    fetchSiteSettings: async () => null,
-    fetchPartners: async () => [],
-}));
-
-
-describe("homepage event feed", () => {
-    beforeEach(() => vi.resetAllMocks());
-
-    it("renders the guest homepage without sample events if the feed fails", async () => {
-        vi.mocked(fetchEvents).mockRejectedValueOnce(new Error("CMS unavailable"));
+describe("founder homepage", () => {
+    it("renders the two pillars without a sample event when the CMS is unavailable", async () => {
         const html = renderToStaticMarkup(await HomePage());
-        expect(html).toContain("Jenga365");
+        expect(html).toContain("Environmental Sustainability");
+        expect(html).toContain("Youth Empowerment");
         expect(html).not.toContain("Total Athlete Summit");
     });
 
-    it("renders events returned by the CMS", async () => {
-        vi.mocked(fetchEvents).mockResolvedValueOnce([{ _id: "event-1", title: "Verified event", date: "2026-12-20" }]);
+    it("leaves event listings to the events page", async () => {
         const html = renderToStaticMarkup(await HomePage());
-        expect(html).toContain("Verified event");
+        expect(html).toContain("Sports for Change");
+        expect(html).not.toContain("Verified event");
     });
 });
