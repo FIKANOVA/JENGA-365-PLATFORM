@@ -32,7 +32,8 @@ describe("FIK-12: Leadership Presentation Restructuring", () => {
     describe("LeadershipGrid Component", () => {
         it("renders empty state message when team roster is empty or undefined", () => {
             render(<LeadershipGrid team={[]} />);
-            expect(screen.getByText("Team roster coming soon.")).toBeInTheDocument();
+            expect(screen.getByTestId("leadership-board-section")).toHaveTextContent("Board of Directors");
+            expect(screen.getByTestId("leadership-management-section")).toHaveTextContent("Executive Administration");
         });
 
         it("cleanly partitions verified officials into Board and Management sections", () => {

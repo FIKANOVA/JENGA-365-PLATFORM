@@ -66,26 +66,6 @@ function renderMemberCard(member: SanityTeamOfficial) {
 }
 
 export default function LeadershipGrid({ team = [] }: LeadershipGridProps) {
-    if (!team || team.length === 0) {
-        return (
-            <section className="py-16 md:py-32 bg-[var(--surface-1)]">
-                <div className="max-w-7xl mx-auto px-6 md:px-12">
-                    <div className="mb-12 space-y-4">
-                        <span className="text-eyebrow text-[var(--brand-green)] block font-bold">
-                            The People
-                        </span>
-                        <h2 className="font-bold text-display-lg text-foreground">
-                            Architects of Change
-                        </h2>
-                    </div>
-                    <p className="text-body-lg text-foreground-muted">
-                        Team roster coming soon.
-                    </p>
-                </div>
-            </section>
-        );
-    }
-
     const boardMembers = team.filter((member) => member.leadershipCategory === "board");
     const managementMembers = team.filter((member) => member.leadershipCategory === "management");
 
