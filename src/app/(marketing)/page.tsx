@@ -42,7 +42,7 @@ export const revalidate = 0;
 export default async function HomePage() {
     const [dbStats, events, articles, settings, partners] = await Promise.all([
         getGlobalImpactStats(),
-        fetchEvents(),
+        fetchEvents().catch(() => []),
         fetchArticles().catch(() => []),
         fetchSiteSettings(),
         fetchPartners().catch(() => []),
@@ -75,7 +75,7 @@ export default async function HomePage() {
             <SweatEquityBand 
                 bgImage={settings?.sweatEquityImage?.asset?.url ? urlFor(settings.sweatEquityImage).url() : null}
             />
-            <EventsSection events={events} />
+            {events?.length > 0 && <EventsSection events={events} />}
             <HomeArticlesSection articles={articles} />
             <FinalCTAStrip />
         </div>
