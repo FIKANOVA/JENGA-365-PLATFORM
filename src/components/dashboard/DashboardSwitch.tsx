@@ -17,7 +17,7 @@ export default async function DashboardSwitch() {
 
     switch (role) {
         case "SuperAdmin":
-            return <AdminDashboard currentUserId={session.user.id} />;
+            return <AdminDashboard />;
         case "Moderator":
             return <ModeratorDashboard />;
         case "Mentor":

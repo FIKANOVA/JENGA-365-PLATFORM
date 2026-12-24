@@ -15,7 +15,7 @@ import {
 
 import { signUp } from "@/lib/auth/client";
 import { signNDA } from "@/lib/actions/nda";
-import { setUserRole, saveUserMetadata } from "@/lib/actions/auth";
+import { completeRegistration } from "@/lib/actions/auth";
 import { sendMentorRegistrationEmails } from "@/lib/actions/registration-emails";
 
 import Logo from "@/components/shared/Logo";
@@ -84,8 +84,7 @@ export default function MentorRegisterPage() {
             }
 
             if (result?.data?.user?.id) {
-                await setUserRole(result.data.user.id, "Mentor");
-                await saveUserMetadata(result.data.user.id, {
+                const registration = await completeRegistration("Mentor", {
                     meetingPreference: formData.meetingPreference,
                     professionalTitle: formData.professionalTitle,
                     profession: formData.professionalTitle,
@@ -96,6 +95,11 @@ export default function MentorRegisterPage() {
                     tiktok: formData.tiktok || "",
                     website: formData.website || "",
                 });
+                if (!registration.success) {
+                    setError("Your account was created, but we could not save your registration. Please sign in to finish.");
+                    setLoading(false);
+                    return;
+                }
             }
 
             const ndaResult = await signNDA({

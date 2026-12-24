@@ -4,12 +4,9 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { getDashboardHref, isRoleSettled, isStaffRole } from "@/lib/auth/roles";
+import { getDashboardHref, isRoleSettled, isSelfServiceRole, isStaffRole } from "@/lib/auth/roles";
 import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 import RoleSelectionScreen from "./RoleSelectionScreen";
-
-const VALID_SELECTABLE_ROLES = ["Mentee", "Mentor", "CorporatePartner", "NGO"] as const;
-type SelectableRole = typeof VALID_SELECTABLE_ROLES[number];
 
 export default async function OnboardingPage({
     searchParams,
@@ -51,10 +48,9 @@ export default async function OnboardingPage({
     if (
         dbUser &&
         !isRoleSettled(dbUser) &&
-        params.role &&
-        VALID_SELECTABLE_ROLES.includes(params.role as SelectableRole)
+        isSelfServiceRole(params.role)
     ) {
-        const targetRole = params.role as SelectableRole;
+        const targetRole = params.role;
         const updatedMeta = { ...dbUser.metadata, roleConfirmed: true };
         await db.update(users).set({
             role: targetRole,

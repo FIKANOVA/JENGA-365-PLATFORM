@@ -6,6 +6,14 @@ export type Role =
     | "Moderator"
     | "SuperAdmin";
 
+/** Roles a person may choose for themselves. Staff roles come only from an invite. */
+export const SELF_SERVICE_ROLES = ["Mentee", "Mentor", "CorporatePartner", "NGO"] as const;
+export type SelfServiceRole = typeof SELF_SERVICE_ROLES[number];
+
+export function isSelfServiceRole(role: unknown): role is SelfServiceRole {
+    return SELF_SERVICE_ROLES.some((allowed) => allowed === role);
+}
+
 export function normalizeRole(r?: string | null): Role {
     if (!r) return "Mentee";
     const lower = r.toLowerCase().replace(/[-_]/g, "");
