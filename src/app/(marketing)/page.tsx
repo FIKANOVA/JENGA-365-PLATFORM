@@ -15,7 +15,6 @@ import {
     fetchSiteSettings,
     fetchPartners,
 } from "@/lib/sanity/queries";
-import PartnerCarousel from "@/components/marketing/about/PartnerCarousel";
 import { urlFor } from "@/lib/sanity/client";
 
 export async function generateMetadata() {

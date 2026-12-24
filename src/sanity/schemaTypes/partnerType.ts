@@ -57,6 +57,13 @@ export const partnerType = defineType({
             title: "Contact Email",
             type: "string",
         }),
+        defineField({
+            name: "isPublished",
+            title: "Published",
+            type: "boolean",
+            description: "Toggle off to keep partner in draft/unverified status without displaying on the public site.",
+            initialValue: true,
+        }),
     ],
     preview: {
         select: { title: "name", subtitle: "tier", media: "logo" },

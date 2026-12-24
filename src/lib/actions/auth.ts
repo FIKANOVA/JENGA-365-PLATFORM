@@ -6,6 +6,9 @@ import { eq, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { EmailService } from "@/lib/email/service";
 import { auth } from "@/lib/auth/config";
+import { invalidateSessionCache } from "@/lib/auth/sessionCache";
+import { isRoleSettled } from "@/lib/auth/roles";
+import { headers } from "next/headers";
 
 /**
  * Validates an invite token and returns the invitee email + role.
@@ -164,6 +167,7 @@ export async function setUserRole(
 ) {
     try {
         await db.update(users).set({ role }).where(eq(users.id, userId));
+        await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
         return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
@@ -176,6 +180,7 @@ export async function setUserRole(
 export async function setModeratorScope(userId: string, scope: string) {
     try {
         await db.update(users).set({ moderationScope: scope }).where(eq(users.id, userId));
+        await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
         return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
@@ -203,6 +208,7 @@ export async function setUserRoleAndApprove(
 ) {
     try {
         await db.update(users).set({ role, isApproved: true }).where(eq(users.id, userId));
+        await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
         return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
@@ -225,5 +231,65 @@ export async function requestPasswordResetAction(email: string) {
     } catch (err: unknown) {
         console.error("[requestPasswordResetAction] error:", err);
         return { success: false, error: err instanceof Error ? err.message : "Failed to send reset link" };
+    }
+}
+
+/**
+ * Confirms or updates the user's platform role during onboarding (e.g. for Google OAuth signups).
+ */
+export async function confirmOnboardingRole(
+    role: "Mentee" | "Mentor" | "CorporatePartner" | "NGO"
+) {
+    try {
+        const session = await auth.api.getSession({ headers: await headers() });
+        if (!session?.user) {
+            return { success: false, error: "Unauthorized" };
+        }
+
+        const userId = session.user.id;
+        const existing = await db.query.users.findFirst({
+            where: eq(users.id, userId),
+            columns: {
+                role: true,
+                metadata: true,
+                ndaSigned: true,
+                onboarded: true,
+                intakeCompleted: true,
+                isApproved: true,
+            },
+        });
+        if (!existing) {
+            return { success: false, error: "Account not found" };
+        }
+        if (isRoleSettled(existing)) {
+            return { success: true, redirectTo: "/dashboard" };
+        }
+
+        await db.update(users).set({
+            role,
+            metadata: {
+                ...existing.metadata,
+                roleConfirmed: true,
+            },
+        }).where(eq(users.id, userId));
+
+        await invalidateSessionCache();
+
+        let redirectTo = "/legal/nda";
+        if (existing.ndaSigned) {
+            if (role === "Mentee") {
+                redirectTo = "/onboarding/intake";
+            } else if (role === "Mentor") {
+                redirectTo = "/pending-approval?role=Mentor";
+            } else if (role === "CorporatePartner") {
+                redirectTo = "/pending-approval?role=Corporate Partner";
+            } else if (role === "NGO") {
+                redirectTo = "/pending-approval?role=NGO Partner";
+            }
+        }
+
+        return { success: true, redirectTo };
+    } catch (err: unknown) {
+        return { success: false, error: err instanceof Error ? err.message : "Failed to confirm role" };
     }
 }

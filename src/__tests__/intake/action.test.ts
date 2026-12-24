@@ -54,8 +54,10 @@ vi.mock('@/lib/ai/embeddings', () => ({
   generateProfileEmbedding: vi.fn().mockResolvedValue(new Array(768).fill(0.1)),
 }))
 
+const mockCookieDelete = vi.fn()
 vi.mock('next/headers', () => ({
   headers: vi.fn().mockResolvedValue(new Map()),
+  cookies: vi.fn().mockImplementation(async () => ({ delete: mockCookieDelete })),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -117,9 +119,11 @@ describe('submitDiagnosticIntake', () => {
     expect(callArg.length).toBeGreaterThan(0)
   })
 
-  it('updates users table to set intakeCompleted=true', async () => {
+  it('updates users table to set intakeCompleted=true and invalidates session cache', async () => {
     await submitDiagnosticIntake(validFormData)
     expect(db.update).toHaveBeenCalled()
+    expect(mockCookieDelete).toHaveBeenCalledWith('__Secure-better-auth.session_data')
+    expect(mockCookieDelete).toHaveBeenCalledWith('better-auth.session_data')
   })
 
   it('still completes and sets intakeCompleted=true even if generateProfileEmbedding throws', async () => {

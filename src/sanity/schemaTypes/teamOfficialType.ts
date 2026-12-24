@@ -27,6 +27,21 @@ export const teamOfficialType = defineType({
             validation: (Rule) => Rule.required(),
         }),
         defineField({
+            name: "leadershipCategory",
+            title: "Leadership Category",
+            type: "string",
+            description: "Categorize as governance (Board of Directors) or operational leadership (Management).",
+            options: {
+                list: [
+                    { title: "Board of Directors", value: "board" },
+                    { title: "Management", value: "management" },
+                ],
+                layout: "radio",
+            },
+            initialValue: "management",
+            validation: (Rule) => Rule.required(),
+        }),
+        defineField({
             name: "headshot",
             title: "Headshot",
             type: "image",

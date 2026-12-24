@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 
 const ROLE_DASHBOARD: Record<string, string> = {
     Mentee: "/dashboard/mentee",
@@ -34,6 +35,8 @@ export async function completeOnboarding(_summary: string) {
     await db.update(users)
         .set({ onboarded: true, status: newStatus })
         .where(eq(users.id, userId));
+
+    await invalidateSessionCache();
 
     if (!needsApproval) {
         import("@/lib/ai/profileSynthesizer")

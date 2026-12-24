@@ -16,7 +16,7 @@ const SECTIONS = [
         color: "var(--brand-green)",
         colorSoft: "var(--brand-green-soft)",
         heading: "Insights & thought leadership",
-        body: "In-depth articles on mentorship, rugby development, financial literacy, and community impact, written by practitioners and experts.",
+        body: "In-depth articles on mentorship, sports development, financial literacy, and community impact, written by practitioners and experts.",
         cta: "Browse articles",
     },
     {

@@ -40,6 +40,7 @@ export const teamOfficialsQuery = groq`*[_type == "teamOfficial" && coalesce(isP
   name,
   slug,
   role,
+  leadershipCategory,
   bio,
   linkedinUrl,
   order,
@@ -164,7 +165,7 @@ export async function fetchEventBySanityId(sanityDocId: string) {
 }
 
 // ── Partners ─────────────────────────────────────────────────
-export const partnersQuery = groq`*[_type == "partner"] {
+export const partnersQuery = groq`*[_type == "partner" && coalesce(isPublished, true) == true] {
   _id,
   name,
   logo { asset->{ _id, url } },

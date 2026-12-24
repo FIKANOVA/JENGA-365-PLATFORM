@@ -5,6 +5,7 @@ import { generateProfileEmbedding } from "@/lib/ai/embeddings";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth/config";
 import { headers } from "next/headers";
+import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 
 export async function POST(req: Request) {
     const session = await auth.api.getSession({
@@ -43,5 +44,7 @@ export async function POST(req: Request) {
 
     // 3. Redirect URL
     const redirectUrl = isMentee ? "/dashboard/mentee" : "/pending-approval";
-    return NextResponse.json({ success: true, redirectUrl });
+    const response = NextResponse.json({ success: true, redirectUrl });
+    await invalidateSessionCache(response);
+    return response;
 }
