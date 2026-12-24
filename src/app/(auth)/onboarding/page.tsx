@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { getDashboardHref } from "@/lib/auth/roles";
+import { getDashboardHref, isRoleSettled, isStaffRole } from "@/lib/auth/roles";
 import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 import RoleSelectionScreen from "./RoleSelectionScreen";
 
@@ -44,33 +44,31 @@ export default async function OnboardingPage({
     const user = { ...sessionUser, ...dbUser };
     const params = await searchParams;
 
-    if (params.role && VALID_SELECTABLE_ROLES.includes(params.role as SelectableRole)) {
-        const targetRole = params.role as SelectableRole;
-        const currentMeta = (dbUser?.metadata as Record<string, unknown>) || {};
-        if (user.role !== targetRole || !currentMeta.roleConfirmed) {
-            const updatedMeta = { ...currentMeta, roleConfirmed: true };
-            await db.update(users).set({
-                role: targetRole,
-                metadata: updatedMeta,
-            }).where(eq(users.id, session.user.id));
-            await invalidateSessionCache();
-            user.role = targetRole;
-            user.metadata = updatedMeta;
-        }
-    }
-
-    const meta = (user.metadata as Record<string, unknown>) || {};
-    const roleConfirmed = meta.roleConfirmed === true;
-
-    if (user.onboarded) {
+    if (user.onboarded || isStaffRole(user.role)) {
         redirect(getDashboardHref(user.role));
     }
 
-    if (!roleConfirmed) {
+    if (
+        dbUser &&
+        !isRoleSettled(dbUser) &&
+        params.role &&
+        VALID_SELECTABLE_ROLES.includes(params.role as SelectableRole)
+    ) {
+        const targetRole = params.role as SelectableRole;
+        const updatedMeta = { ...dbUser.metadata, roleConfirmed: true };
+        await db.update(users).set({
+            role: targetRole,
+            metadata: updatedMeta,
+        }).where(eq(users.id, session.user.id));
+        await invalidateSessionCache();
+        user.role = targetRole;
+        user.metadata = updatedMeta;
+    }
+
+    if (!isRoleSettled(user)) {
         return (
             <RoleSelectionScreen
                 userName={user.name || user.email?.split("@")[0] || "there"}
-                currentRole={user.role}
             />
         );
     }

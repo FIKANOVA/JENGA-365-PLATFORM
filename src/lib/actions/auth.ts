@@ -7,6 +7,7 @@ import { randomUUID } from "crypto";
 import { EmailService } from "@/lib/email/service";
 import { auth } from "@/lib/auth/config";
 import { invalidateSessionCache } from "@/lib/auth/sessionCache";
+import { isRoleSettled } from "@/lib/auth/roles";
 import { headers } from "next/headers";
 
 /**
@@ -248,15 +249,26 @@ export async function confirmOnboardingRole(
         const userId = session.user.id;
         const existing = await db.query.users.findFirst({
             where: eq(users.id, userId),
-            columns: { metadata: true, ndaSigned: true }
+            columns: {
+                role: true,
+                metadata: true,
+                ndaSigned: true,
+                onboarded: true,
+                intakeCompleted: true,
+                isApproved: true,
+            },
         });
-
-        const currentMeta = (existing?.metadata as Record<string, unknown>) || {};
+        if (!existing) {
+            return { success: false, error: "Account not found" };
+        }
+        if (isRoleSettled(existing)) {
+            return { success: true, redirectTo: "/dashboard" };
+        }
 
         await db.update(users).set({
             role,
             metadata: {
-                ...currentMeta,
+                ...existing.metadata,
                 roleConfirmed: true,
             },
         }).where(eq(users.id, userId));
@@ -264,7 +276,7 @@ export async function confirmOnboardingRole(
         await invalidateSessionCache();
 
         let redirectTo = "/legal/nda";
-        if (existing?.ndaSigned) {
+        if (existing.ndaSigned) {
             if (role === "Mentee") {
                 redirectTo = "/onboarding/intake";
             } else if (role === "Mentor") {

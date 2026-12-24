@@ -6,8 +6,8 @@
  * 1. On Vercel preview environments (VERCEL_ENV === "preview"), resolves to the deployment's
  *    preview URL (VERCEL_URL or NEXT_PUBLIC_VERCEL_URL) so OAuth callbacks and email links
  *    stay within the active preview deployment.
- * 2. If an explicit preview URL (*.vercel.app) is configured via env, it is preserved instead
- *    of being forcibly redirected to production.
+ * 2. Outside production, an explicit *.vercel.app URL configured via env is preserved.
+ *    In production it resolves to https://jenga365.org.
  * 3. Normalizes www.jenga365.org to the canonical production non-www domain (https://jenga365.org).
  * 4. Preserves localhost development URLs.
  * 5. Falls back to canonical production (https://jenga365.org).
@@ -34,6 +34,10 @@ export function getBaseUrl(): string {
         let cleaned = raw.trim().replace(/\/+$/, "");
         if (!cleaned.startsWith("http://") && !cleaned.startsWith("https://")) {
             cleaned = cleaned.includes("localhost") ? `http://${cleaned}` : `https://${cleaned}`;
+        }
+
+        if (process.env.VERCEL_ENV === "production" && cleaned.includes(".vercel.app")) {
+            return "https://jenga365.org";
         }
 
         // Canonicalize www.jenga365.org to non-www production

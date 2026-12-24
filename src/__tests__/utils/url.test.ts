@@ -69,6 +69,13 @@ describe("FIK-14: Preview Deployment Auth & Callback URL Resolution", () => {
             expect(baseUrl).toBe("https://jenga365.org");
         });
 
+        it("keeps production on jenga365.org when its configured URL is a .vercel.app address", () => {
+            process.env.VERCEL_ENV = "production";
+            process.env.BETTER_AUTH_URL = "https://jenga-365-platform-bvjh.vercel.app";
+
+            expect(getBaseUrl()).toBe("https://jenga365.org");
+        });
+
         it("falls back to https://jenga365.org when no environment variables are set", () => {
             const baseUrl = getBaseUrl();
             expect(baseUrl).toBe("https://jenga365.org");

@@ -77,15 +77,11 @@ const ROLES: RoleOption[] = [
 
 export default function RoleSelectionScreen({
     userName = "there",
-    currentRole = "Mentee",
 }: {
     userName?: string;
-    currentRole?: string;
 }) {
     const router = useRouter();
-    const [selectedRole, setSelectedRole] = useState<"Mentee" | "Mentor" | "CorporatePartner" | "NGO">(
-        (currentRole as any) || "Mentee"
-    );
+    const [selectedRole, setSelectedRole] = useState<RoleOption["role"]>("Mentee");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth/config";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { normalizeRole, getDashboardHref } from "@/lib/auth/roles";
+import { normalizeRole, getDashboardHref, isRoleSettled, isStaffRole } from "@/lib/auth/roles";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -23,16 +23,13 @@ export default async function DashboardRootPage() {
 
     const dbUser = await db.query.users.findFirst({
         where: eq(users.id, user.id),
-        columns: { role: true, metadata: true, onboarded: true, intakeCompleted: true, ndaSigned: true },
+        columns: { role: true, metadata: true, onboarded: true, intakeCompleted: true, ndaSigned: true, isApproved: true },
     }).catch(() => null);
 
     let role = normalizeRole(dbUser?.role ?? user.role);
 
-    if (role !== "SuperAdmin" && role !== "Moderator") {
-        const meta = dbUser?.metadata as Record<string, unknown> | undefined;
-        const isRoleConfirmed = meta?.roleConfirmed === true;
-
-        if (!dbUser?.onboarded && (!isRoleConfirmed || !dbUser?.ndaSigned || (role === "Mentee" && !dbUser?.intakeCompleted))) {
+    if (dbUser && !isStaffRole(role) && !dbUser.onboarded) {
+        if (!isRoleSettled(dbUser) || !dbUser.ndaSigned || (role === "Mentee" && !dbUser.intakeCompleted)) {
             redirect("/onboarding");
         }
     }

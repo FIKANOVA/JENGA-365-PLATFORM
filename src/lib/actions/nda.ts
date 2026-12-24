@@ -6,7 +6,6 @@ import { users, ndaSignatures } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { createNotification } from "@/lib/notifications/service";
 import { invalidateSessionCache } from "@/lib/auth/sessionCache";
 

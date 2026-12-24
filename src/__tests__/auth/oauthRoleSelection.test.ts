@@ -241,4 +241,77 @@ describe("OAuth Onboarding & Role Selection (FIK-17)", () => {
             await expect(OnboardingPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/onboarding/intake");
         });
     });
+
+    describe("Existing accounts keep their role", () => {
+        const existing = (overrides: Record<string, unknown>) => ({
+            role: "Mentee",
+            onboarded: false,
+            ndaSigned: true,
+            intakeCompleted: false,
+            isApproved: false,
+            emailVerified: true,
+            metadata: null,
+            ...overrides,
+        });
+
+        it.each([
+            ["SuperAdmin", "/dashboard/admin"],
+            ["Moderator", "/dashboard/moderator"],
+        ])("sends %s from sign-in straight to their dashboard", async (role, href) => {
+            mockGetSession.mockResolvedValueOnce({ user: { id: "staff", role } });
+            mockFindFirst.mockResolvedValueOnce(existing({ role, ndaSigned: false }));
+
+            await expect(OnboardingPage({ searchParams: Promise.resolve({}) })).rejects.toThrow(`REDIRECT:${href}`);
+        });
+
+        it.each([
+            ["SuperAdmin", { role: "SuperAdmin" }],
+            ["Moderator", { role: "Moderator" }],
+            ["approved Mentor", { role: "Mentor", isApproved: true }],
+            ["onboarded Mentee", { onboarded: true, intakeCompleted: true }],
+            ["approved Mentee", { isApproved: true }],
+        ])("ignores a role query param for %s", async (_label, overrides) => {
+            mockGetSession.mockResolvedValueOnce({ user: { id: "existing" } });
+            mockFindFirst.mockResolvedValueOnce(existing(overrides));
+
+            await expect(
+                OnboardingPage({ searchParams: Promise.resolve({ role: "NGO" }) })
+            ).rejects.toThrow("REDIRECT:");
+            expect(mockSet).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ["SuperAdmin", { role: "SuperAdmin" }],
+            ["Moderator", { role: "Moderator" }],
+            ["approved Mentor", { role: "Mentor", isApproved: true }],
+        ])("confirmOnboardingRole does not overwrite %s", async (_label, overrides) => {
+            mockGetSession.mockResolvedValueOnce({ user: { id: "existing" } });
+            mockFindFirst.mockResolvedValueOnce(existing(overrides));
+
+            const res = await confirmOnboardingRole("Mentee");
+            expect(mockSet).not.toHaveBeenCalled();
+            expect(res).toEqual({ success: true, redirectTo: "/dashboard" });
+        });
+
+        it("does not ask an approved Mentor to choose a role again", async () => {
+            const mentor = existing({ role: "Mentor", isApproved: true });
+            mockGetSession.mockResolvedValue({ user: { id: "mentor", role: "Mentor" } });
+            mockFindFirst.mockResolvedValue(mentor);
+
+            await expect(DashboardRootPage()).rejects.toThrow("REDIRECT:/dashboard/mentor");
+            await expect(OnboardingPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/dashboard/mentor");
+        });
+
+        it("does not write a role when the account lookup fails", async () => {
+            mockGetSession.mockReset();
+            mockFindFirst.mockReset();
+            mockGetSession.mockResolvedValueOnce({ user: { id: "admin", role: "SuperAdmin" } });
+            mockFindFirst.mockRejectedValueOnce(new Error("db down"));
+
+            await expect(
+                OnboardingPage({ searchParams: Promise.resolve({ role: "Mentee" }) })
+            ).rejects.toThrow("REDIRECT:/dashboard/admin");
+            expect(mockSet).not.toHaveBeenCalled();
+        });
+    });
 });
