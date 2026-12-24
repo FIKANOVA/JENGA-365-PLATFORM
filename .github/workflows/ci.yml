@@ -1,0 +1,119 @@
+# Checks for every pull request to main and every push to main.
+# The "Protect main" ruleset may refer to these job names, so renaming a job
+# or adding a path filter can block every pull request.
+# Nothing here deploys, runs migrations or uses a real secret.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Placeholders only. "dummy" in DATABASE_URL selects the mock database in
+  # src/lib/db/index.ts. The Sanity values must stay set: without them
+  # src/lib/sanity/client.ts falls back to the live project.
+  DATABASE_URL: postgresql://dummy.invalid/dummy
+  NEXT_PUBLIC_SANITY_PROJECT_ID: placeholder
+  NEXT_PUBLIC_SANITY_DATASET: placeholder
+  BETTER_AUTH_SECRET: placeholder-value-for-ci-builds-only
+  BETTER_AUTH_URL: http://localhost:3000
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+
+jobs:
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.5.3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.5.3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.5.3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BETTERLEAKS_VERSION: 1.8.1
+      BETTERLEAKS_SHA256: efa407244e1ea8e35f582b8a42becdeac08bdead04f68eb752adda722d583c2a
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install betterleaks
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/betterleaks.tar.gz" \
+            "https://github.com/betterleaks/betterleaks/releases/download/v${BETTERLEAKS_VERSION}/betterleaks_${BETTERLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${BETTERLEAKS_SHA256}  $RUNNER_TEMP/betterleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/betterleaks.tar.gz" -C "$RUNNER_TEMP" betterleaks
+      # A config without detection rules reports "no leaks found" for anything.
+      - name: Check that the scan detects a made-up key
+        run: |
+          mkdir "$RUNNER_TEMP/canary"
+          printf 'const key = "ghp_%s";\n' "$(openssl rand -hex 18)" > "$RUNNER_TEMP/canary/key.ts"
+          if "$RUNNER_TEMP/betterleaks" dir --redact --no-banner --config=.github/betterleaks.toml "$RUNNER_TEMP/canary"; then
+            echo "::error::The secret scan missed a made-up key. Check .github/betterleaks.toml."
+            exit 1
+          fi
+      - name: Scan the current files
+        run: '"$RUNNER_TEMP/betterleaks" dir --redact --verbose --no-banner --config=.github/betterleaks.toml .'
+      # Catches a secret that one commit adds and a later commit removes.
+      - name: Scan the new commits
+        run: '"$RUNNER_TEMP/betterleaks" git --redact --verbose --no-banner --config=.github/betterleaks.toml --log-opts="$BASE_SHA..HEAD" .'
