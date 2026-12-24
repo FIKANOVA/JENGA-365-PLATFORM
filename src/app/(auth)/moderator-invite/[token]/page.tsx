@@ -6,10 +6,8 @@ import { ArrowRight, ArrowLeft, Check, Shield, Loader2 } from "lucide-react";
 import { signUp } from "@/lib/auth/client";
 import { signNDA } from "@/lib/actions/nda";
 import {
-    finishAdminInvite,
+    acceptStaffInvite,
     validateAdminInvite,
-    setUserRole,
-    setModeratorScope,
 } from "@/lib/actions/auth";
 import { toast } from "sonner";
 import Logo from "@/components/shared/Logo";
@@ -114,12 +112,13 @@ export default function ModeratorInvitePage() {
                 return;
             }
 
-            if (result?.data?.user?.id) {
-                const roleToSet = (inviteRole as "Moderator" | "SuperAdmin") || "Moderator";
-                await setUserRole(result.data.user.id, roleToSet);
-                if (moderationScope && roleToSet === "Moderator") {
-                    await setModeratorScope(result.data.user.id, moderationScope);
-                }
+            const accepted = await acceptStaffInvite(token);
+            if (!accepted.success) {
+                setError(
+                    "Your account was created, but we could not apply this invite. Please ask the SuperAdmin who invited you for help.",
+                );
+                setLoading(false);
+                return;
             }
 
             const ndaResult = await signNDA({
@@ -129,8 +128,6 @@ export default function ModeratorInvitePage() {
                 additionalDeclarations: [true],
                 documentHash: "5d993e7646468b440ed9f4ed1408b34963bff3ebb1fc978e7ded013dd65d0b33",
             });
-
-            await finishAdminInvite(token);
 
             if (ndaResult.success) {
                 toast.success("Welcome to the Jenga365 moderation team");

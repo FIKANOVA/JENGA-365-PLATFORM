@@ -16,7 +16,7 @@ import {
 
 import { signUp } from "@/lib/auth/client";
 import { signNDA } from "@/lib/actions/nda";
-import { setUserRole, saveUserMetadata } from "@/lib/actions/auth";
+import { completeRegistration } from "@/lib/actions/auth";
 import { sendCorporateRegistrationEmails } from "@/lib/actions/registration-emails";
 
 import Logo from "@/components/shared/Logo";
@@ -131,8 +131,7 @@ function CorporateRegisterInner() {
             const partnerRole = formData.orgType === "NGO" ? "NGO" : "CorporatePartner";
 
             if (result?.data?.user?.id) {
-                await setUserRole(result.data.user.id, partnerRole);
-                await saveUserMetadata(result.data.user.id, {
+                const registration = await completeRegistration(partnerRole, {
                     orgType: formData.orgType,
                     contributionType: formData.contributionType,
                     contactTitle: formData.contactTitle || "",
@@ -145,6 +144,11 @@ function CorporateRegisterInner() {
                     youtube: formData.youtube || "",
                     tiktok: formData.tiktok || "",
                 });
+                if (!registration.success) {
+                    setError("Your account was created, but we could not save your registration. Please sign in to finish.");
+                    setLoading(false);
+                    return;
+                }
             }
 
             const ndaResult = await signNDA({
