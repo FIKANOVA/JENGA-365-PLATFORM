@@ -7,8 +7,30 @@ import { randomUUID } from "crypto";
 import { EmailService } from "@/lib/email/service";
 import { auth } from "@/lib/auth/config";
 import { invalidateSessionCache } from "@/lib/auth/sessionCache";
-import { isRoleSettled } from "@/lib/auth/roles";
+import { requireCapability } from "@/lib/auth/guard";
+import {
+    isRoleSettled,
+    isSelfServiceRole,
+    isStaffRole,
+    normalizeRole,
+    type SelfServiceRole,
+} from "@/lib/auth/roles";
+import { registrationDetailsSchemas } from "@/lib/auth/registrationDetails";
 import { headers } from "next/headers";
+
+async function getSessionUser() {
+    const session = await auth.api.getSession({ headers: await headers() });
+    return session?.user ?? null;
+}
+
+async function findOpenInvite(token: string) {
+    const invite = await db.query.inviteLinks.findFirst({
+        where: and(eq(inviteLinks.token, token), eq(inviteLinks.isUsed, false)),
+    });
+    return invite && new Date() <= invite.expiresAt ? invite : null;
+}
+
+const isSameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Validates an invite token and returns the invitee email + role.
@@ -68,13 +90,58 @@ export async function validateAdminInvite(token: string) {
 }
 
 /**
- * Marks an invite token as used after successful account setup.
+ * Marks an invite token as used after successful account setup. Only the person
+ * the invite was issued to can do this.
  */
 export async function finishAdminInvite(token: string) {
     try {
-        await db.update(inviteLinks)
-            .set({ isUsed: true })
-            .where(eq(inviteLinks.token, token));
+        const user = await getSessionUser();
+        if (!user) return { success: false, error: "Unauthorized" };
+
+        const invite = await findOpenInvite(token);
+        // Setup invites for the seeded SuperAdmin name no invitee; they belong to the inviter.
+        const isInvitee = invite?.inviteeEmail
+            ? isSameEmail(invite.inviteeEmail, user.email)
+            : invite?.inviterId === user.id;
+        if (!invite || !isInvitee) {
+            return { success: false, error: "This invite is not valid for your account" };
+        }
+
+        await db.update(inviteLinks).set({ isUsed: true }).where(eq(inviteLinks.id, invite.id));
+        return { success: true };
+    } catch (err: unknown) {
+        return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
+    }
+}
+
+/**
+ * Gives the signed-in invitee the staff role and scope recorded on their invite.
+ */
+export async function acceptStaffInvite(token: string) {
+    try {
+        const user = await getSessionUser();
+        if (!user) return { success: false, error: "Unauthorized" };
+
+        const invite = await findOpenInvite(token);
+        const inviter = invite && await db.query.users.findFirst({
+            where: eq(users.id, invite.inviterId),
+            columns: { role: true },
+        });
+        if (
+            !invite?.inviteeEmail ||
+            !isSameEmail(invite.inviteeEmail, user.email) ||
+            !isStaffRole(invite.roleAssigned) ||
+            normalizeRole(inviter?.role) !== "SuperAdmin"
+        ) {
+            return { success: false, error: "This invite is not valid for your account" };
+        }
+
+        await db.update(users).set({
+            role: invite.roleAssigned,
+            ...(invite.roleAssigned === "Moderator" && { moderationScope: invite.moderationScope }),
+        }).where(eq(users.id, user.id));
+        await db.update(inviteLinks).set({ isUsed: true }).where(eq(inviteLinks.id, invite.id));
+        await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
         return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
@@ -87,17 +154,20 @@ import { getBaseUrl } from "@/lib/utils/url";
  * SuperAdmin creates an admin or moderator invite: generates token, stores it, sends email.
  */
 export async function createModeratorInvite(
-    inviterId: string,
     inviteeEmail: string,
     moderationScope: string = "all",
     roleAssigned: "Moderator" | "SuperAdmin" = "Moderator"
 ) {
     try {
+        await requireCapability("CREATE_MODERATOR_ACCOUNT");
+        const inviter = await getSessionUser();
+        if (!inviter) return { success: false, error: "Unauthorized" };
+
         const token = randomUUID();
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
         await db.insert(inviteLinks).values({
-            inviterId,
+            inviterId: inviter.id,
             token,
             roleAssigned,
             inviteeEmail: inviteeEmail.trim().toLowerCase(),
@@ -129,6 +199,7 @@ export async function createModeratorInvite(
  */
 export async function getAdminInvites() {
     try {
+        await requireCapability("CREATE_MODERATOR_ACCOUNT");
         const appUrl = getBaseUrl();
 
         const list = await db.query.inviteLinks.findMany({
@@ -158,56 +229,39 @@ export async function getAdminInvites() {
 }
 
 /**
- * Sets the role on a newly created user (called server-side after signUp,
- * since Better Auth blocks role from being set by the client).
+ * Records the role and registration details for the signed-in person's own new
+ * account. Mentees are approved automatically; every other role waits for review.
  */
-export async function setUserRole(
-    userId: string,
-    role: "Mentee" | "Mentor" | "CorporatePartner" | "NGO" | "Moderator" | "SuperAdmin"
-) {
+export async function completeRegistration(role: SelfServiceRole, details: Record<string, string>) {
     try {
-        await db.update(users).set({ role }).where(eq(users.id, userId));
-        await invalidateSessionCache();
-        return { success: true };
-    } catch (err: unknown) {
-        return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
-    }
-}
+        const user = await getSessionUser();
+        if (!user) return { success: false, error: "Unauthorized" };
+        if (!isSelfServiceRole(role)) return { success: false, error: "Invalid role" };
 
-/**
- * Sets the moderationScope on a moderator user after accepting their invite.
- */
-export async function setModeratorScope(userId: string, scope: string) {
-    try {
-        await db.update(users).set({ moderationScope: scope }).where(eq(users.id, userId));
-        await invalidateSessionCache();
-        return { success: true };
-    } catch (err: unknown) {
-        return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
-    }
-}
+        const parsed = registrationDetailsSchemas[role].safeParse(details);
+        if (!parsed.success) return { success: false, error: "Invalid registration details" };
 
-/**
- * Saves role-specific registration metadata (meetingPreference, orgType, etc.)
- */
-export async function saveUserMetadata(userId: string, metadata: Record<string, string>) {
-    try {
-        await db.update(users).set({ metadata }).where(eq(users.id, userId));
-        return { success: true };
-    } catch (err: unknown) {
-        return { success: false, error: err instanceof Error ? err.message : "An unknown error occurred" };
-    }
-}
+        const existing = await db.query.users.findFirst({
+            where: eq(users.id, user.id),
+            columns: {
+                role: true,
+                status: true,
+                metadata: true,
+                ndaSigned: true,
+                onboarded: true,
+                intakeCompleted: true,
+                isApproved: true,
+            },
+        });
+        if (!existing || existing.status !== "pending" || existing.ndaSigned || isRoleSettled(existing)) {
+            return { success: false, error: "This account is already registered" };
+        }
 
-/**
- * Sets the role and automatically approves a newly created user.
- */
-export async function setUserRoleAndApprove(
-    userId: string,
-    role: "Mentee" | "Mentor" | "CorporatePartner" | "NGO" | "Moderator" | "SuperAdmin"
-) {
-    try {
-        await db.update(users).set({ role, isApproved: true }).where(eq(users.id, userId));
+        await db.update(users).set({
+            role,
+            metadata: { ...parsed.data, ...existing.metadata },
+            ...(role === "Mentee" && { isApproved: true }),
+        }).where(eq(users.id, user.id));
         await invalidateSessionCache();
         return { success: true };
     } catch (err: unknown) {
@@ -237,16 +291,13 @@ export async function requestPasswordResetAction(email: string) {
 /**
  * Confirms or updates the user's platform role during onboarding (e.g. for Google OAuth signups).
  */
-export async function confirmOnboardingRole(
-    role: "Mentee" | "Mentor" | "CorporatePartner" | "NGO"
-) {
+export async function confirmOnboardingRole(role: SelfServiceRole) {
     try {
-        const session = await auth.api.getSession({ headers: await headers() });
-        if (!session?.user) {
-            return { success: false, error: "Unauthorized" };
-        }
+        const user = await getSessionUser();
+        if (!user) return { success: false, error: "Unauthorized" };
+        if (!isSelfServiceRole(role)) return { success: false, error: "Invalid role" };
 
-        const userId = session.user.id;
+        const userId = user.id;
         const existing = await db.query.users.findFirst({
             where: eq(users.id, userId),
             columns: {

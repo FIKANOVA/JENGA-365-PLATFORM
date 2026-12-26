@@ -26,7 +26,6 @@ export interface StatItem {
 export interface AdminDashboardProps {
   users?: UserRow[];
   stats?: StatItem[];
-  currentUserId: string;
 }
 
 export const DEFAULT_STATS: StatItem[] = [

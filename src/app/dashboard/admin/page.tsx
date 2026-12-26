@@ -34,5 +34,5 @@ export default async function AdminDashboardPage() {
         { label: "Active Mentees", value: String(allUsers.filter(u => u.role === "Mentee" && u.isApproved).length), trend: "up" as const, change: "" },
     ];
 
-    return <AdminDashboard users={allUsers} stats={stats} currentUserId={session.user.id} />;
+    return <AdminDashboard users={allUsers} stats={stats} />;
 }
