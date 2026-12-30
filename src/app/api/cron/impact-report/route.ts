@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     const secret = process.env.CRON_SECRET;
 
     if (!authHeader || !secret) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({ error: "Not Found" }, { status: 404 });
     }
 
     const token = authHeader.replace(/^Bearer\s+/i, "");
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     const secretBuf = Buffer.from(secret);
 
     if (tokenBuf.length !== secretBuf.length || !crypto.timingSafeEqual(tokenBuf, secretBuf)) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({ error: "Not Found" }, { status: 404 });
     }
 
     // BUG-02 FIX: Two separate queries — donations and sessionsLog are unrelated tables
