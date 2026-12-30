@@ -40,7 +40,8 @@ import { signNDA } from '@/lib/actions/nda'
 import { db } from '@/lib/db'
 import { createNotification } from '@/lib/notifications/service'
 
-function setupDb() {
+function setupDb(role: 'Mentee' | 'Mentor' | 'CorporatePartner' | 'SuperAdmin' = 'Mentee') {
+  vi.mocked(db.query.users.findFirst).mockResolvedValue({ role, emailVerified: false } as never)
   const values = vi.fn().mockResolvedValue([{ id: 'nda-1' }])
   vi.mocked(db.insert).mockReturnValue({ values } as any)
 
@@ -109,7 +110,7 @@ describe('signNDA', () => {
   })
 
   it('successfully signs NDA for Mentor and returns correct redirect', async () => {
-    const { set } = setupDb()
+    const { set } = setupDb('Mentor')
 
     const payload = {
         signatureName: "Jane Doe",
@@ -126,7 +127,7 @@ describe('signNDA', () => {
   })
 
   it('successfully signs NDA for CorporatePartner and returns correct redirect', async () => {
-    const { set } = setupDb()
+    const { set } = setupDb('CorporatePartner')
 
     const payload = {
         signatureName: "Corp User",
@@ -139,5 +140,15 @@ describe('signNDA', () => {
     const result = await signNDA(payload)
 
     expect(result).toEqual({ success: true, redirectTo: '/pending-approval?role=Corporate Partner' })
+  })
+
+  it('uses the stored role when the request claims SuperAdmin', async () => {
+    const { values } = setupDb('Mentor')
+    const result = await signNDA({
+      signatureName: 'Jane Doe', ndaVersion: '1.0', role: 'SuperAdmin',
+      additionalDeclarations: [true], documentHash: 'hash123',
+    })
+    expect(values.mock.calls[0][0].roleAtSigning).toBe('Mentor')
+    expect(result.redirectTo).toBe('/pending-approval?role=Mentor')
   })
 })

@@ -1,6 +1,9 @@
 "use server"
 
 import { auth } from "@/lib/auth/config"
+import { db } from "@/lib/db"
+import { inviteLinks, users } from "@/lib/db/schema"
+import { and, eq } from "drizzle-orm"
 import { cookies } from "next/headers"
 
 /**
@@ -10,11 +13,11 @@ import { cookies } from "next/headers"
  * The bootstrap password (SUPERADMIN_BOOTSTRAP_PASSWORD) never reaches the
  * client bundle — it only lives in Vercel env vars.
  *
- * Returns the new session token so the client can stay authenticated through
+ * Forwards the new session cookie so the client stays authenticated through
  * the 2FA and NDA steps that follow.
  */
 export async function bootstrapAdminSetPassword(
-    email: string,
+    token: string,
     newPassword: string,
 ): Promise<void> {
     const bootstrapPassword = process.env.SUPERADMIN_BOOTSTRAP_PASSWORD
@@ -22,9 +25,26 @@ export async function bootstrapAdminSetPassword(
         throw new Error("SUPERADMIN_BOOTSTRAP_PASSWORD is not configured on the server.")
     }
 
+    const invite = await db.query.inviteLinks.findFirst({
+        where: and(eq(inviteLinks.token, token), eq(inviteLinks.isUsed, false)),
+    })
+    if (!invite || invite.roleAssigned !== "SuperAdmin" || new Date() > invite.expiresAt) {
+        throw new Error("Invalid or expired setup invitation.")
+    }
+
+    const account = await db.query.users.findFirst({
+        where: invite.inviteeEmail
+            ? eq(users.email, invite.inviteeEmail.trim().toLowerCase())
+            : eq(users.id, invite.inviterId),
+    })
+    if (!account || account.role !== "SuperAdmin" ||
+        (invite.inviteeEmail && account.email.toLowerCase() !== invite.inviteeEmail.trim().toLowerCase())) {
+        throw new Error("Setup invitation does not match an administrator account.")
+    }
+
     // Step 1 — sign in with the bootstrap password
     const signInRes = await auth.api.signInEmail({
-        body: { email, password: bootstrapPassword },
+        body: { email: account.email, password: bootstrapPassword },
         asResponse: true,
     })
 
@@ -35,8 +55,15 @@ export async function bootstrapAdminSetPassword(
     // Step 2 — extract the session token from the sign-in response cookies
     //           so we can authenticate the changePassword call
     const signInCookies = signInRes.headers.getSetCookie()
-    const sessionCookieRaw = signInCookies.find(c => c.startsWith("better-auth.session_token="))
-    const sessionToken = sessionCookieRaw?.split(";")[0].split("=")[1]
+    const sessionCookieRaw = signInCookies.find(c =>
+        c.startsWith("better-auth.session_token=") || c.startsWith("__Secure-better-auth.session_token="))
+    const sessionCookie = sessionCookieRaw?.split(";")[0]
+    if (!sessionCookie) throw new Error("Bootstrap sign-in did not create a session.")
+
+    const signedIn = await auth.api.getSession({ headers: new Headers({ cookie: sessionCookie }) })
+    if (signedIn?.user.id !== account.id) {
+        throw new Error("Setup invitation does not match the signed-in account.")
+    }
 
     // Step 3 — change the password server-side using the fresh session
     const changeRes = await auth.api.changePassword({
@@ -46,7 +73,7 @@ export async function bootstrapAdminSetPassword(
             revokeOtherSessions: true,
         },
         headers: new Headers({
-            cookie: `better-auth.session_token=${sessionToken}`,
+            cookie: sessionCookie,
         }),
         asResponse: true,
     })

@@ -79,7 +79,7 @@ export default function AdminSetupPage() {
 
         setIsLoading(true);
         try {
-            await bootstrapAdminSetPassword(email, password);
+            await bootstrapAdminSetPassword(token, password);
             await finishAdminInvite(token);
 
             const twoFactorRes = await authClient.twoFactor.enable({ password });

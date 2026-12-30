@@ -53,4 +53,26 @@ describe("sign-up role (FIK-246)", () => {
         const result = await before({ email: "new@example.test", role } as unknown as Parameters<typeof before>[0]);
         expect(result.data).toMatchObject({ role: "Mentee" });
     });
+
+    it("does not grant SuperAdmin from an unverified allowlisted address", async () => {
+        process.env.SUPERADMIN_EMAILS = "admin@example.test";
+        try {
+            const before = auth.options.databaseHooks.user.create.before;
+            const result = await before({ email: "admin@example.test", emailVerified: false } as Parameters<typeof before>[0]);
+            expect(result.data).toMatchObject({ role: "Mentee", emailVerified: false });
+        } finally {
+            delete process.env.SUPERADMIN_EMAILS;
+        }
+    });
+
+    it("grants SuperAdmin to a verified allowlisted address", async () => {
+        process.env.SUPERADMIN_EMAILS = "admin@example.test";
+        try {
+            const before = auth.options.databaseHooks.user.create.before;
+            const result = await before({ email: "admin@example.test", emailVerified: true } as Parameters<typeof before>[0]);
+            expect(result.data).toMatchObject({ role: "SuperAdmin", isApproved: true, emailVerified: true });
+        } finally {
+            delete process.env.SUPERADMIN_EMAILS;
+        }
+    });
 });

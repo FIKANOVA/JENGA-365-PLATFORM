@@ -30,6 +30,12 @@ export async function signNDA(payload: z.infer<typeof signNDASchema>) {
 
     const validated = signNDASchema.parse(payload);
     const user = session.user;
+    const account = await db.query.users.findFirst({
+        where: eq(users.id, user.id),
+        columns: { role: true, emailVerified: true },
+    });
+    if (!account) throw new Error("Account not found");
+    const role = account.role;
 
     // 1. Insert signature record
     await db.insert(ndaSignatures).values({
@@ -39,7 +45,7 @@ export async function signNDA(payload: z.infer<typeof signNDASchema>) {
         ipAddress: validated.ipAddress || (await headers()).get("x-forwarded-for")?.split(",")[0],
         userAgent: validated.userAgent || (await headers()).get("user-agent"),
         signatureName: validated.signatureName,
-        roleAtSigning: validated.role,
+        roleAtSigning: role,
     });
 
     // 2. Update user record
@@ -47,21 +53,21 @@ export async function signNDA(payload: z.infer<typeof signNDASchema>) {
         ndaSigned: true,
         ndaVersion: validated.ndaVersion,
         ndaSignedAt: new Date(),
-        status: validated.role === "Mentee" ? "active" : "pending",
+        status: role === "Mentee" ? "active" : "pending",
     }).where(eq(users.id, user.id));
 
     await invalidateSessionCache();
 
     // Determine redirect
     let redirectTo = "/dashboard";
-    if (validated.role === "Mentee") {
-        redirectTo = (user as any).emailVerified ? "/onboarding/intake" : "/check-email";
+    if (role === "Mentee") {
+        redirectTo = account.emailVerified ? "/onboarding/intake" : "/check-email";
     }
-    else if (validated.role === "Mentor") redirectTo = "/pending-approval?role=Mentor";
-    else if (validated.role === "CorporatePartner") redirectTo = "/pending-approval?role=Corporate Partner";
-    else if (validated.role === "NGO") redirectTo = "/pending-approval?role=NGO Partner";
-    else if (validated.role === "Moderator") redirectTo = "/dashboard/moderator";
-    else if (validated.role === "SuperAdmin") redirectTo = "/dashboard/admin";
+    else if (role === "Mentor") redirectTo = "/pending-approval?role=Mentor";
+    else if (role === "CorporatePartner") redirectTo = "/pending-approval?role=Corporate Partner";
+    else if (role === "NGO") redirectTo = "/pending-approval?role=NGO Partner";
+    else if (role === "Moderator") redirectTo = "/dashboard/moderator";
+    else if (role === "SuperAdmin") redirectTo = "/dashboard/admin";
 
     // Fire-and-forget notification
     createNotification(user.id, "nda_signed", {
