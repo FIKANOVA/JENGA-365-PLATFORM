@@ -1,0 +1,16 @@
+# Rules for the "Secret scan" job in workflows/ci.yml.
+# Separate from the root .betterleaks.toml, which has an allowlist but no
+# detection rules and is used by local git hooks.
+title = "Jenga365 CI secret scan"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Template values and interface text"
+regexes = [
+    '''^Show password$''', # Button label on the sign-in and reset pages
+]
+paths = [
+    '''^\.env\.example$''',
+]
