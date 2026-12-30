@@ -245,13 +245,12 @@ export const auth = betterAuth({
                         .map((e) => e.toLowerCase().trim())
                         .filter(Boolean);
 
-                    if (email && superadminList.includes(email)) {
+                    if (email && superadminList.includes(email) && u.emailVerified === true) {
                         u.role = "SuperAdmin";
                         u.isApproved = true;
                         u.status = "approved";
                         u.ndaSigned = true;
                         u.intakeCompleted = true;
-                        u.emailVerified = true;
                     } else if (!isSelfServiceRole(u.role)) {
                         u.role = "Mentee";
                     }
