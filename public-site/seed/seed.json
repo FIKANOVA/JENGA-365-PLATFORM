@@ -1,0 +1,308 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Jenga365",
+    "description": "Environmental sustainability and youth empowerment",
+    "author": "Jenga365"
+  },
+  "settings": {
+    "title": "Jenga365",
+    "tagline": "Sports for Change"
+  },
+  "collections": [
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "urlPattern": "/{slug}",
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview",
+        "search",
+        "seo"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "featured_image",
+          "type": "image",
+          "label": "Featured image"
+        }
+      ]
+    }
+  ],
+  "content": {
+    "pages": [
+      {
+        "slug": "home",
+        "status": "published",
+        "data": {
+          "title": "Environmental Sustainability and Youth Empowerment, Powered by Sports for Change.",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "We unite practical climate action, circular waste stewardship, and structured youth mentorship across educational levels, training athletes across every sport to lead community transformation.",
+                  "marks": [],
+                  "_key": "span-0"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-0"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Learn through climate literacy and life skills. Apply that learning to conservation, responsible waste sorting and school outreach. Scale it through licensed recovery partners and youth chapters.",
+                  "marks": [],
+                  "_key": "span-1"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-1"
+            }
+          ]
+        },
+        "id": "page-home"
+      },
+      {
+        "slug": "about",
+        "status": "published",
+        "data": {
+          "title": "About Jenga365",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Our Total Athlete philosophy invests in the person behind the jersey. We welcome people from every sport in Kenya.",
+                  "marks": [],
+                  "_key": "span-0"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-0"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "The Board oversees strategy and accountability. Executive Administration runs Environment, Youth Empowerment, Sport, Technology and Partnerships.",
+                  "marks": [],
+                  "_key": "span-1"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-1"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "For school activities we require guardian consent, screened adults and safeguarding procedures. For institutional enquiries, email director@jenga365.org.",
+                  "marks": [],
+                  "_key": "span-2"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-2"
+            }
+          ]
+        },
+        "id": "page-about"
+      },
+      {
+        "slug": "pillars",
+        "status": "published",
+        "data": {
+          "title": "Our pillars",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Environmental Sustainability",
+                  "marks": [],
+                  "_key": "span-0"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-0"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Climate action includes environmental education, green corridors and waterway stewardship. Waste and circularity focus on sorting at source and licensed downstream recovery.",
+                  "marks": [],
+                  "_key": "span-1"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-1"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Youth Empowerment",
+                  "marks": [],
+                  "_key": "span-2"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-2"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Mentorship, networking and collaboration connect young people to volunteers and youth chapters. The Goals Overcoming Action Tomorrow (GOAT) Project develops life skills and financial literacy at primary, secondary and tertiary levels.",
+                  "marks": [],
+                  "_key": "span-3"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-3"
+            }
+          ]
+        },
+        "id": "page-pillars"
+      },
+      {
+        "slug": "sports-for-change",
+        "status": "published",
+        "data": {
+          "title": "Sports for Change",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Athletes, coaches, clubs, race organisers and federations from every sporting discipline in Kenya are welcome.",
+                  "marks": [],
+                  "_key": "span-0"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-0"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Apply and complete induction in climate action, communication and safeguarding. Get certified as a Brand, Community and Environmental Ambassador. Lead activations in schools, at tournaments and in communities.",
+                  "marks": [],
+                  "_key": "span-1"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-1"
+            }
+          ]
+        },
+        "id": "page-sports-for-change"
+      },
+      {
+        "slug": "impact",
+        "status": "published",
+        "data": {
+          "title": "Impact & ESG",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "We use calibrated weigh-ins, sorting logs and signed material handover dockets from licensed recyclers. We distinguish waste collected, transferred and confirmed diverted.",
+                  "marks": [],
+                  "_key": "span-0"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-0"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Mentorship and school reporting uses anonymised registers and verified attendance. Published reports require review and clearance.",
+                  "marks": [],
+                  "_key": "span-1"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-1"
+            }
+          ]
+        },
+        "id": "page-impact"
+      },
+      {
+        "slug": "get-involved",
+        "status": "published",
+        "data": {
+          "title": "Get involved",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Choose a pathway for youth and athletes, mentors, institutions or corporate and circularity partners.",
+                  "marks": [],
+                  "_key": "span-0"
+                }
+              ],
+              "markDefs": [],
+              "_key": "block-0"
+            }
+          ]
+        },
+        "id": "page-get-involved"
+      }
+    ]
+  }
+}
