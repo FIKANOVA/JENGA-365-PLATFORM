@@ -3,7 +3,7 @@
 import { auth } from "@/lib/auth/config";
 import { db } from "@/lib/db";
 import { users, ndaSignatures } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { headers } from "next/headers";
 import { createNotification } from "@/lib/notifications/service";
@@ -53,7 +53,7 @@ export async function signNDA(payload: z.infer<typeof signNDASchema>) {
         ndaSigned: true,
         ndaVersion: validated.ndaVersion,
         ndaSignedAt: new Date(),
-        status: role === "Mentee" ? "active" : "pending",
+        status: sql<string>`CASE WHEN ${users.status} = 'pending' AND ${users.ndaSigned} = false AND ${role} = 'Mentee' THEN 'active' ELSE ${users.status} END`,
     }).where(eq(users.id, user.id));
 
     await invalidateSessionCache();
