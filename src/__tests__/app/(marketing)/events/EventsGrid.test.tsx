@@ -20,7 +20,7 @@ describe('EventsGrid', () => {
         const iframe = container.querySelector('iframe');
         expect(iframe).toBeInTheDocument();
         expect(iframe).toHaveAttribute('src', 'https://lu.ma/event');
-        expect(iframe).toHaveAttribute('class', 'valid-iframe');
+        expect(iframe).not.toHaveClass('valid-iframe');
 
         const script = container.querySelector('script');
         expect(script).not.toBeInTheDocument();

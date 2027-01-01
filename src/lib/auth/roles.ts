@@ -6,6 +6,14 @@ export type Role =
     | "Moderator"
     | "SuperAdmin";
 
+/** Roles a person may choose for themselves. Staff roles come only from an invite. */
+export const SELF_SERVICE_ROLES = ["Mentee", "Mentor", "CorporatePartner", "NGO"] as const;
+export type SelfServiceRole = typeof SELF_SERVICE_ROLES[number];
+
+export function isSelfServiceRole(role: unknown): role is SelfServiceRole {
+    return SELF_SERVICE_ROLES.some((allowed) => allowed === role);
+}
+
 export function normalizeRole(r?: string | null): Role {
     if (!r) return "Mentee";
     const lower = r.toLowerCase().replace(/[-_]/g, "");
@@ -41,6 +49,29 @@ export function getDashboardHref(role?: string | null): string {
 export function isPartnerRole(role: string | null | undefined): boolean {
     const norm = normalizeRole(role);
     return norm === "CorporatePartner" || norm === "NGO";
+}
+
+export function isStaffRole(role: string | null | undefined): boolean {
+    const norm = normalizeRole(role);
+    return norm === "SuperAdmin" || norm === "Moderator";
+}
+
+/**
+ * "Mentee" is the sign-up default, so only a Mentee with no approval, intake or
+ * confirmation on record still has a role to choose.
+ */
+export function isRoleSettled(user: {
+    role?: string | null;
+    onboarded?: boolean;
+    intakeCompleted?: boolean;
+    isApproved?: boolean;
+    metadata?: Record<string, unknown> | null;
+}): boolean {
+    return (
+        normalizeRole(user.role) !== "Mentee" ||
+        Boolean(user.onboarded || user.intakeCompleted || user.isApproved) ||
+        user.metadata?.roleConfirmed === true
+    );
 }
 
 export type ModeratorScope = "mentor_applications" | "corporate" | "content" | "all";

@@ -7,6 +7,7 @@ import * as schema from "@/lib/db/schema";
 
 import { randomUUID } from "node:crypto";
 import { getBaseUrl } from "@/lib/utils/url";
+import { isSelfServiceRole } from "@/lib/auth/roles";
 
 export const auth = betterAuth({
     // Database — let Better Auth manage its own tables (user, session, account, verification)
@@ -134,7 +135,7 @@ export const auth = betterAuth({
                 type: "string",
                 defaultValue: "Mentee",
                 // Roles: "Mentee", "Mentor", "CorporatePartner", "Moderator", "SuperAdmin"
-                input: true,
+                input: false, // set by completeRegistration, an invite or a SuperAdmin
             },
             // Moderator Scope (stored as JSON array: mentor_applications | corporate | content | all)
             moderationScope: {
@@ -228,17 +229,15 @@ export const auth = betterAuth({
     // Database Hooks to force UUIDs if generateId is ignored, and to coerce
     // the role field. The `admin()` plugin defaults role to "user", but our
     // user_role pg enum is [SuperAdmin, Moderator, CorporatePartner, Mentor,
-    // Mentee] — inserting "user" raises 22P02 (invalid enum input). Map any
-    // non-enum role to "Mentee" on insert.
+    // Mentee] — inserting "user" raises 22P02 (invalid enum input). Map that and
+    // staff roles to "Mentee" on insert; staff roles are granted after sign-up.
     databaseHooks: {
         user: {
             create: {
                 before: async (user) => {
                     user.id = randomUUID();
-                    const VALID_ROLES = ["SuperAdmin", "Moderator", "CorporatePartner", "NGO", "Mentor", "Mentee"] as const;
                     const u = user as Record<string, unknown>;
                     const email = ((u.email as string) || "").toLowerCase().trim();
-                    const role = u.role as string | undefined;
 
                     const rawSuperadmins = process.env.SUPERADMIN_EMAILS || process.env.SUPERADMIN_EMAIL || "";
                     const superadminList = rawSuperadmins
@@ -253,7 +252,7 @@ export const auth = betterAuth({
                         u.ndaSigned = true;
                         u.intakeCompleted = true;
                         u.emailVerified = true;
-                    } else if (!role || !VALID_ROLES.includes(role as typeof VALID_ROLES[number])) {
+                    } else if (!isSelfServiceRole(u.role)) {
                         u.role = "Mentee";
                     }
                     return { data: user };

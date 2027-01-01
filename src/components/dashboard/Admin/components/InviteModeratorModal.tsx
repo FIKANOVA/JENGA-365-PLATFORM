@@ -7,11 +7,9 @@ import { SCOPE_OPTIONS, INPUT_CLASS } from "../types";
 export default function InviteModeratorModal({
   open,
   onClose,
-  currentUserId,
 }: {
   open: boolean;
   onClose: () => void;
-  currentUserId: string;
 }) {
   const [email, setEmail] = useState("");
   const [roleToAssign, setRoleToAssign] = useState<"Moderator" | "SuperAdmin">("Moderator");
@@ -25,7 +23,7 @@ export default function InviteModeratorModal({
     if (!email) return;
     setLoading(true);
     try {
-      const result = await createModeratorInvite(currentUserId, email, scope, roleToAssign);
+      const result = await createModeratorInvite(email, scope, roleToAssign);
       if (result.success) {
         setInviteUrl(result.inviteUrl ?? null);
         toast.success(roleToAssign === "SuperAdmin" ? "SuperAdmin invite sent successfully" : "Moderator invite sent successfully");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import FinalCTAStrip from "@/components/marketing/FinalCTAStrip";
 import PageHero from "@/components/shared/PageHero";
 import { useSession } from "@/lib/auth/client";
@@ -22,7 +23,6 @@ export default function ShopClient({ initialProducts }: { initialProducts: CartP
     const [search, setSearch] = useState("");
     const [selectedCategory, setSelectedCategory] = useState<string>("All");
     const [isCartOpen, setIsCartOpen] = useState(false);
-    const [guestEmail, setGuestEmail] = useState("");
     const [isProcessing, setIsProcessing] = useState(false);
     const [orderConfirmation, setOrderConfirmation] = useState<OrderConfirmation | null>(null);
 
@@ -38,11 +38,11 @@ export default function ShopClient({ initialProducts }: { initialProducts: CartP
     const handleCheckout = async () => {
         if (cartTotal <= 0) return;
 
-        const donorEmail = session?.user?.email || guestEmail;
-        if (!donorEmail) {
-            toast.error("Please enter your email to continue");
+        if (!session?.user) {
+            toast.error("Please sign in to check out");
             return;
         }
+        const { id: userId, email: buyerEmail } = session.user;
 
         setIsProcessing(true);
         const snapshot = cartItems.map(item => ({
@@ -56,11 +56,11 @@ export default function ShopClient({ initialProducts }: { initialProducts: CartP
         const paystack = new PaystackPop();
         paystack.newTransaction({
             key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "pk_test_dummy",
-            email: donorEmail,
+            email: buyerEmail,
             amount: cartTotal * 100, // kobo
             currency: "KES",
             metadata: {
-                userId: session?.user?.id ?? null,
+                userId,
                 type: "order",
                 items: cartItems.reduce((acc, item) => ({ ...acc, [item.product._id]: item.quantity }), {}),
             },
@@ -72,7 +72,7 @@ export default function ShopClient({ initialProducts }: { initialProducts: CartP
                     reference: transaction.reference,
                     items: snapshot,
                     total: snapshotTotal,
-                    email: donorEmail,
+                    email: buyerEmail,
                 });
             },
             onCancel: () => {
@@ -293,26 +293,27 @@ export default function ShopClient({ initialProducts }: { initialProducts: CartP
                                     <span>KES {cartTotal.toLocaleString()}</span>
                                 </div>
 
-                                {!session?.user && (
-                                    <div className="space-y-2">
-                                        <label className="text-eyebrow text-[var(--foreground-subtle)] font-bold">Your Email</label>
-                                        <input
-                                            placeholder="your@email.com"
-                                            type="email"
-                                            value={guestEmail}
-                                            onChange={(e) => setGuestEmail(e.target.value)}
-                                            className="w-full bg-white border border-border rounded-md px-4 py-3 text-sm focus:outline-none focus:border-[var(--brand-green)] transition-colors"
-                                        />
+                                {session?.user ? (
+                                    <button
+                                        onClick={handleCheckout}
+                                        disabled={isProcessing}
+                                        className="w-full bg-black text-white h-14 hover:bg-[var(--brand-green)] transition-all rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {isProcessing ? "PROCESSING..." : "CHECKOUT WITH PAYSTACK"}
+                                    </button>
+                                ) : (
+                                    <div className="space-y-3">
+                                        <p className="text-sm text-[var(--foreground-subtle)]">
+                                            Please sign in to place your order. Your cart will be saved.
+                                        </p>
+                                        <Link
+                                            href="/login?callbackUrl=/shop"
+                                            className="w-full bg-black text-white h-14 hover:bg-[var(--brand-green)] transition-all rounded-md flex items-center justify-center"
+                                        >
+                                            SIGN IN TO CHECK OUT
+                                        </Link>
                                     </div>
                                 )}
-
-                                <button
-                                    onClick={handleCheckout}
-                                    disabled={isProcessing}
-                                    className="w-full bg-black text-white h-14 hover:bg-[var(--brand-green)] transition-all rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    {isProcessing ? "PROCESSING..." : "CHECKOUT WITH PAYSTACK"}
-                                </button>
                             </div>
                         )}
                     </div>

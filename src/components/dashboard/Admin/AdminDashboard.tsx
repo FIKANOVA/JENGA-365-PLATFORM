@@ -13,7 +13,6 @@ import InviteModeratorModal from "./components/InviteModeratorModal";
 export default function AdminDashboard({
   users = [],
   stats = DEFAULT_STATS,
-  currentUserId,
 }: AdminDashboardProps) {
   const router = useRouter();
   const [userList, setUserList] = useState<UserRow[]>(users);
@@ -67,7 +66,6 @@ export default function AdminDashboard({
       <InviteModeratorModal
         open={inviteModalOpen}
         onClose={() => setInviteModalOpen(false)}
-        currentUserId={currentUserId}
       />
 
       <UserDetailsModal

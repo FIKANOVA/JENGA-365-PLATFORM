@@ -7,7 +7,7 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { ArrowRight, Ticket } from "lucide-react";
 import { useSession } from "@/lib/auth/client";
-import DOMPurify from "isomorphic-dompurify";
+import LumaEmbed, { getLumaEmbedUrl } from "./LumaEmbed";
 
 export interface EventItem {
     _id: string;
@@ -60,19 +60,9 @@ export default function EventsGrid({ events = [], registeredEventIds = [] }: Eve
             {list.map((event) => {
                 const isRegistered = registeredEventIds.includes(event._id);
 
-                if (event.lumaEventIframe) {
-                    return (
-                        <div 
-                            key={event._id}
-                            className="flex justify-center"
-                            dangerouslySetInnerHTML={{
-                                __html: DOMPurify.sanitize(event.lumaEventIframe, {
-                                    ADD_TAGS: ['iframe'],
-                                    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'src', 'width', 'height', 'style', 'class']
-                                })
-                            }}
-                        />
-                    );
+                const embedUrl = getLumaEmbedUrl(event.lumaEventIframe);
+                if (embedUrl) {
+                    return <LumaEmbed key={event._id} src={embedUrl} title={event.title ?? "Event"} />;
                 }
 
                 return (

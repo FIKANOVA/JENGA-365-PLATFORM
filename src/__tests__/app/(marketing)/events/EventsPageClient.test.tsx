@@ -17,7 +17,7 @@ vi.mock('@/components/shared/PageHero', () => ({
 
 describe('EventsPageClient', () => {
     it('renders iframe securely and filters out malicious scripts', () => {
-        const maliciousIframeHtml = '<iframe src="https://example.com" allowfullscreen class="valid-iframe"></iframe><script>alert("XSS")</script><img src="x" onerror="alert(1)" />';
+        const maliciousIframeHtml = '<iframe src="https://lu.ma/embed/calendar/example" allowfullscreen class="valid-iframe"></iframe><script>alert("XSS")</script><img src="x" onerror="alert(1)" />';
 
         const { container } = render(
             <EventsPageClient initialEvents={[]} lumaCalendarIframe={maliciousIframeHtml} />
@@ -26,8 +26,8 @@ describe('EventsPageClient', () => {
         // Check that iframe exists with allowed attributes
         const iframe = container.querySelector('iframe');
         expect(iframe).toBeInTheDocument();
-        expect(iframe).toHaveAttribute('src', 'https://example.com');
-        expect(iframe).toHaveAttribute('class', 'valid-iframe');
+        expect(iframe).toHaveAttribute('src', 'https://lu.ma/embed/calendar/example');
+        expect(iframe).not.toHaveClass('valid-iframe');
 
         // Check that script and malicious handlers are removed
         const script = container.querySelector('script');
@@ -41,6 +41,13 @@ describe('EventsPageClient', () => {
             // It might just strip img altogether if not allowed
             expect(img).not.toBeInTheDocument();
         }
+    });
+
+    it("omits calendar embeds from an unrelated host", () => {
+        const { container } = render(
+            <EventsPageClient events={[]} lumaCalendarIframe='<iframe src="https://example.com"></iframe>' />
+        );
+        expect(container.querySelector("iframe")).toBeNull();
     });
 
     it('does not render iframe section if lumaCalendarIframe is not provided', () => {
