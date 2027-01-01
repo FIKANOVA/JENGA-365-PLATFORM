@@ -9,8 +9,8 @@ Last session: 2027-01-01
 - Focused tests: 6 passed. Full suite: 521 passed, 1 file skipped, 3 todo. Typecheck and ESLint passed.
 
 ## In progress
-- Verify the empty state at 360px on the new Vercel Preview and check the shared marketing layout.
-- Complete independent review and open a draft PR.
+- Preview `dpl_Fa6BJjAJrQ8mJ3bDUssj58oxfghV` is Ready at commit `2dc0bba`; read-only rendered HTML shows the invitation on `/`, `/about` and `/impact`. A 360px visual and keyboard check remains.
+- Draft PR #124 is open for independent review.
 
 ## Deviations
 - The roadmap's `/get-involved` destination is not on current GitHub main, so the invitation uses the existing guest `/contact` route until V3 is merged.
@@ -19,6 +19,7 @@ Last session: 2027-01-01
 - Real partner marks remain hidden until FIK-25 records permission decisions. No rights were inferred from CMS data.
 - Deslop requires a Cursor API key and did not run. A manual style review found no redundant comments or abstractions in the changed code.
 - Preview service isolation is unresolved under FIK-146, so no synthetic writes or payment tests are authorised there.
+- The Vercel Preview has a blocking deployment check: Neon branch limit reached. Do not delete a branch or use a production database to make the check pass.
 
 ## Proposed additions
 - None.
