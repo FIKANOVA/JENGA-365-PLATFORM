@@ -26,3 +26,11 @@ The same historical record lists V1 at `ef503c7`, V2 at `4201cd6`, and a later F
 | Preview isolation | Open | Deployment environment bindings and email sink or equivalent, checked without exposing credentials. |
 
 No production traffic, stashes or deployment configuration were changed during this check.
+
+## Authenticated Vercel check · 1 January 2027
+
+The Vercel CLI is authenticated as `jengaccclxv-4926` and lists team `jengaccclxv-4926s-projects` and project `jenga-365-platform-bvjh`. The V0–V3 Preview deployment `dpl_EynjG5oMfeDBVBtZcSEd82QgXEZs` is still Ready at full SHA `a3457c1e7feae48ede9177d0615e1dc283f41f21`, URL `https://jenga-365-platform-bvjh-piodqasf5-jengaccclxv-4926s-projects.vercel.app`.
+
+The later Ready deployment on the same branch is `dpl_6gjGbdwdMdvfwBx1ppDDRJbJC2e6` at `a18d9a6675ebba32fd65c38871b93e22e412b215`, URL `https://jenga-365-platform-bvjh-qc3rhggjz-jengaccclxv-4926s-projects.vercel.app`. A signed-out first-response check of the six public pages, `/partner`, `/events`, `/dashboard` and `/admin` on this later deployment returned **302 to Vercel SSO** for every path. The gate prevents verification of application route statuses from an anonymous request. The older route results remain historical evidence only. The existing protection was not changed.
+
+The current production deployment is `dpl_C7MbGWujbRPWbkfB88McX9aAEGvL` at `912d28c2d7103a915f19870ba67cb9a0a89b22c4` on `main`. Its predecessor in the deployment list is `dpl_7k7BZTjmxCHF4yCZN2xmZDLKU1Ga` at `e8cb8d9289177a7ef3d237d58e265cda826e80df`. This establishes deployment history, **not** an authorised rollback choice or tested rollback path. The local clone's `origin/main` is older than the deployed production revision and must not be used as a release baseline without fetching and reconciliation.
