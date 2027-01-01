@@ -1,9 +1,20 @@
-# Jenga365 implementation progress
+# FIK-145 Design A progress
 
-13 December 2026 · FIK-139
+## Implementation
+- Isolated `/design-a` review route. It returns 404 outside Vercel Preview and carries `noindex` metadata.
+- Mobile dialog uses pinned UI SDK React `0.1.0-beta.26`; action styling uses the existing shadcn Button.
+- Navigation and actions lead to existing guest routes on current main. The pillar action points to `/about` until the V3 pillar route is available.
 
-The homepage on GitHub main at 1f695ca rejected when the optional Sanity events query failed. The homepage now omits events when the feed is unavailable or empty. The regression test reproduces the failure before the fix and verifies that returned events still render.
+## Verification, 1 January 2027
+- Local Preview-mode check at 360, 390, 768 and 1440 CSS pixels: document scroll width matched viewport width at each size; both pillars and actions rendered. Screenshots captured with Playwright during review.
+- Mobile menu opened as a named dialog. Escape closed it and returned focus to Menu. Eight successive Tab presses remained inside the dialog.
+- Full suite: 521 passed, one file skipped, three tests marked todo. TypeScript and focused ESLint passed.
+- Betterleaks directory scan: no leaks.
+- Protected Vercel Preview `dpl_424QS8JL3VLFjYanFYZaTEB8THvs` at `bc39885` is Ready. An authenticated read-only request to `/design-a` returned HTTP 200 with both pillar headings and `noindex`.
+- Current production remains at `912d28c`; its `/design-a` request redirects to login (HTTP 307) because that route is absent from its public middleware. The new branch guards the route with `notFound()` outside Preview; the post-merge production 404 cannot yet be observed.
+- GitHub CI build, tests, typecheck and secret scan passed. Vercel's integration check still shows the Neon branch-limit failure.
+- Bundle cost comparison with the existing mobile menu remains open; a production build measurement is needed.
 
-Production returned HTTP 500 before this work. The deployed SHA and server logs are unavailable here, so the production cause remains unconfirmed. Before a release, check Vercel logs against the failing request and verify the candidate in an isolated preview. Revert the recovery commit if the candidate regresses the homepage.
-
-The original checkout at b8538aa and its two stashes were preserved. No production deployment was attempted.
+## Release gates
+- Preview environment metadata shows secrets shared across environments. Do not perform synthetic writes, payments or email in Preview until isolation is established.
+- No production release or homepage replacement authorised by this review branch.
