@@ -1,9 +1,18 @@
-# Jenga365 implementation progress
+# FIK-151 V3 progress
 
-13 December 2026 · FIK-139
+## Implemented
+- Carried the historical founder information routes forward under the correct FIK issue.
+- Guest middleware permits only the four exact new information routes; private dashboards remain behind sign-in.
+- `/partner` permanently redirects to the sponsor section on `/get-involved`.
 
-The homepage on GitHub main at 1f695ca rejected when the optional Sanity events query failed. The homepage now omits events when the feed is unavailable or empty. The regression test reproduces the failure before the fix and verifies that returned events still render.
+## Local checks, 1 January 2027
+- At 360px, `/get-involved`, `/pillars` and `/sports-for-change` had one `h1` each and document width 360px.
+- Browser navigation from `/partner` landed at `/get-involved#sponsors`; response headers showed HTTP 308 and that location.
+- Signed-out `/dashboard` landed on `/login`; response headers showed HTTP 307.
+- Focused guest tests: 10 passed. Full suite: 530 passed, one file skipped, three todo. TypeScript and focused ESLint passed; one pre-existing middleware unused-variable warning remains.
+- Betterleaks directory and Git-history scans found no leaks.
 
-Production returned HTTP 500 before this work. The deployed SHA and server logs are unavailable here, so the production cause remains unconfirmed. Before a release, check Vercel logs against the failing request and verify the candidate in an isolated preview. Revert the recovery commit if the candidate regresses the homepage.
-
-The original checkout at b8538aa and its two stashes were preserved. No production deployment was attempted.
+## Pending
+- Protected Vercel Preview response checks for all six journeys, `/events`, `/partner` and private routes at the pushed revision.
+- Production build and throttled mobile LCP result.
+- Preview services remain read-only while shared secrets and Neon branch capacity are unresolved.

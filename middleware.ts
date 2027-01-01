@@ -15,6 +15,8 @@ const PUBLIC_ROUTES = [
     "/privacy", "/terms", "/legal", "/mentors", "/mentees",
 ];
 
+const PUBLIC_INFORMATION_ROUTES = new Set(["/pillars", "/sports-for-change", "/get-involved", "/partner"]);
+
 const AUTH_ONLY_ROUTES = ["/login", "/register"];
 const ONBOARDING_ROUTES = [
     "/legal/nda", "/onboarding", "/verify-email",
@@ -115,6 +117,7 @@ export function middleware(request: NextRequest) {
     if (!isAuthenticated) {
         if (
             matchesPrefix(pathname, PUBLIC_ROUTES) ||
+            PUBLIC_INFORMATION_ROUTES.has(pathname) ||
             matchesPrefix(pathname, AUTH_ONLY_ROUTES) ||
             matchesPrefix(pathname, ONBOARDING_ROUTES)
         ) {
