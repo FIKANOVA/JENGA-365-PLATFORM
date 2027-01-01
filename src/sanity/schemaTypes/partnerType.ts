@@ -61,8 +61,21 @@ export const partnerType = defineType({
             name: "isPublished",
             title: "Published",
             type: "boolean",
-            description: "Toggle off to keep partner in draft/unverified status without displaying on the public site.",
-            initialValue: true,
+            description: "Publish only after the separate public artwork approval is recorded.",
+            initialValue: false,
+        }),
+        defineField({
+            name: "approvedForPublic",
+            title: "Public artwork approved",
+            type: "boolean",
+            description: "Requires a recorded permission decision under FIK-25.",
+            initialValue: false,
+        }),
+        defineField({
+            name: "permissionReference",
+            title: "Permission reference",
+            type: "string",
+            description: "Opaque reference to the separate rights decision. Do not enter private evidence here.",
         }),
     ],
     preview: {

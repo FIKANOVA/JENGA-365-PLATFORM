@@ -165,12 +165,12 @@ export async function fetchEventBySanityId(sanityDocId: string) {
 }
 
 // ── Partners ─────────────────────────────────────────────────
-export const partnersQuery = groq`*[_type == "partner" && coalesce(isPublished, true) == true] {
+export const partnersQuery = groq`*[_type == "partner" && isPublished == true && approvedForPublic == true && defined(permissionReference) && permissionReference != ""] {
   _id,
   name,
   logo { asset->{ _id, url } },
   website,
-  tier
+  approvedForPublic
 }`;
 
 export async function fetchPartners() {
