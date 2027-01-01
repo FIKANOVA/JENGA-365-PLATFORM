@@ -10,11 +10,11 @@ Last session: 2027-01-01
 - Used authenticated `vercel curl` to check the application responses without changing Deployment Protection. Public and private route statuses match the V0 expectations.
 
 ## In progress
-- Preview isolation — resource bindings and email handling remain to be verified.
+- Preview isolation — shared Production/Preview/Development credential entries were found; branch-specific overrides and safe sinks must be proved before Preview writes.
 - Recovery baseline — need the authorised, deployable rollback revision and path.
 
 ## Deviations
-- The roadmap says seven stalled commits; the named V0–V3 range contains five. The evidence records the discrepancy without altering history.
+- The seven stalled October commits and later five V0–V3 commits were initially conflated. Both sequences are now separately identified in the evidence.
 
 ## Blocked
 - Rollback approval — current and prior production deployments are identified, but the rollback choice and CI path remain unapproved and untested.
