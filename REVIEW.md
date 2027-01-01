@@ -10,7 +10,7 @@ Verdict: **FIX FIRST**
 - Regression suite, typecheck, focused lint and secret scan passed.
 
 ## Before approval or merge
-1. Verify the protected Vercel Preview route and production 404 using the deployed commit.
+1. After merge, verify production returns 404 for `/design-a`; the current production commit lacks this route and redirects to login. Protected Preview returned 200 with `noindex` at `bc39885`.
 2. Measure client bundle cost against the existing menu and record the result.
 3. Replace temporary `/about` pillar destinations when V3 is available; review final copy and keyboard behaviour on the deployed build.
 4. Resolve the existing Neon Preview branch-limit check before any stateful Preview testing. Keep shared Preview services read-only until isolated.

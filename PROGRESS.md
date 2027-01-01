@@ -10,7 +10,9 @@
 - Mobile menu opened as a named dialog. Escape closed it and returned focus to Menu. Eight successive Tab presses remained inside the dialog.
 - Full suite: 521 passed, one file skipped, three tests marked todo. TypeScript and focused ESLint passed.
 - Betterleaks directory scan: no leaks.
-- Vercel Preview deployment and production 404 still require remote verification after push.
+- Protected Vercel Preview `dpl_424QS8JL3VLFjYanFYZaTEB8THvs` at `bc39885` is Ready. An authenticated read-only request to `/design-a` returned HTTP 200 with both pillar headings and `noindex`.
+- Current production remains at `912d28c`; its `/design-a` request redirects to login (HTTP 307) because that route is absent from its public middleware. The new branch guards the route with `notFound()` outside Preview; the post-merge production 404 cannot yet be observed.
+- GitHub CI build, tests, typecheck and secret scan passed. Vercel's integration check still shows the Neon branch-limit failure.
 - Bundle cost comparison with the existing mobile menu remains open; a production build measurement is needed.
 
 ## Release gates
